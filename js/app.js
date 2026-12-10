@@ -20,12 +20,15 @@ function generateSchema() {
             "jobTitle": m.role,
             "description": m.bio
         })),
-        "contactPoint": data.contacts.map(c => ({
-            "@type": "ContactPoint",
-            "contactType": c.label,
-            "url": c.value.startsWith("http") ? c.value : undefined,
-            "email": c.label === "البريد الإلكتروني" ? c.value : undefined
-        })),
+        "contactPoint": data.contacts.flatMap(contact => {
+            const items = Array.isArray(contact.items) ? contact.items : [contact];
+            return items.map(item => ({
+                "@type": "ContactPoint",
+                "contactType": Array.isArray(contact.items) ? `${contact.label} - ${item.label}` : contact.label,
+                "url": typeof item.value === "string" && item.value.startsWith("http") ? item.value : undefined,
+                "email": contact.label === "البريد الإلكتروني" ? item.value : undefined
+            }));
+        }),
         "makesOffer": data.projects.map(p => ({
             "@type": "CreativeWork",
             "name": p.title,

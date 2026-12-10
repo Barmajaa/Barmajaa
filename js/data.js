@@ -43,7 +43,20 @@ export const data = {
         {
             icon: "▲",
             label: "تيليجرام",
-            value: "https://t.me/BarmajaaChat"
+            items: [
+                {
+                    label: "القناة",
+                    value: "https://t.me/Barmajaa"
+                },
+                {
+                    label: "المجموعة",
+                    value: "https://t.me/HadeethBarmajaa"
+                },
+                {
+                    label: "خاص",
+                    value: "https://t.me/BarmajaaChat"
+                }
+            ]
         },
         {
             icon: "▰",

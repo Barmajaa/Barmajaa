@@ -73,9 +73,32 @@ export function renderContacts() {
     const container = document.getElementById("contactLinks");
     if (!container) return;
     container.innerHTML = data.contacts.map((contact, index) => {
+        if (Array.isArray(contact.items)) {
+            return `
+        <div class="pixel-card contact-card contact-group-card" data-delay="${index * 120}">
+            <span class="contact-icon">${contact.icon}</span>
+            <div class="contact-group-content">
+                <div class="contact-label">${contact.label}</div>
+                <div class="contact-group-items">
+                    ${contact.items.map(item => {
+                        let valueHtml = item.value;
+                        if (item.value && item.value.startsWith("http")) {
+                            valueHtml = `<a href="${item.value}" target="_blank" rel="noopener noreferrer" style="color:var(--text);text-decoration:none;">${item.value.replace(/^https?:\/\//, "")}</a>`;
+                        }
+                        return `
+                    <div class="contact-group-item">
+                        <div class="contact-label">${item.label}</div>
+                        <div class="contact-val">${valueHtml}</div>
+                    </div>
+                    `}).join("")}
+                </div>
+            </div>
+        </div>
+    `;
+        }
         let valueHtml = contact.value;
-        if (contact.value.startsWith("http")) {
-            valueHtml = `<a href="${contact.value}" target="_blank" rel="noopener noreferrer" style="color:var(--text);text-decoration:none;">${contact.value}</a>`;
+        if (contact.value && contact.value.startsWith("http")) {
+            valueHtml = `<a href="${contact.value}" target="_blank" rel="noopener noreferrer" style="color:var(--text);text-decoration:none;">${contact.value.replace(/^https?:\/\//, "")}</a>`;
         }
         return `
         <div class="pixel-card contact-card" data-delay="${index * 120}">

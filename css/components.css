@@ -346,6 +346,42 @@
     box-shadow: 0 0 0 2px var(--accent-dim);
 }
 
+.contact-group-card {
+    align-items: flex-start;
+}
+
+.contact-group-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.contact-group-items {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+    margin-top: 8px;
+}
+
+.contact-group-item {
+    padding: 8px 10px;
+    border: 1px solid var(--accent-dim);
+}
+
+.contact-group-item .contact-label {
+    color: var(--text);
+    font-weight: 600;
+}
+
+.contact-group-item .contact-val {
+    white-space: nowrap;
+    direction: ltr;
+    text-align: right;
+}
+
+.contact-group-item .contact-val a {
+    padding: 0;
+}
+
 .contact-icon {
     font-size: 20px;
     color: var(--accent);
