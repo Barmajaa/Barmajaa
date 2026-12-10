@@ -48,6 +48,10 @@
     animation: logoPulse 3s ease-in-out infinite;
 }
 
+.site-name:hover {
+    cursor: default;
+}
+
 @keyframes logoPulse {
     0%, 100% {
         opacity: 1;
@@ -65,6 +69,10 @@
     border: 1px solid var(--border);
     border-radius: var(--card-radius);
     white-space: nowrap;
+}
+
+.hijri-date:hover {
+    cursor: default;
 }
 
 .main-nav {
@@ -109,6 +117,10 @@
 .theme-label {
     font-size: 11px;
     color: var(--text-muted);
+}
+
+.theme-label:hover {
+    cursor: default;
 }
 
 .page-section {
@@ -253,6 +265,10 @@
     font-size: 14px;
     background: var(--bg2);
     margin-top: auto;
+}
+
+.site-footer:hover {
+    cursor: default;
 }
 
 .back-to-top {
