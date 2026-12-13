@@ -8,7 +8,7 @@ export function renderStats() {
     const technologyCount = getAllTechnologies().length;
     const cvSkillsCount = getAllCvSkillsCount();
     const stats = [
-        {val: data.projects.length, label: "مشروعاً مكتملًا", target: data.projects.length},
+        {val: data.projects.length, label: "مشروع مكتمل", target: data.projects.length},
         {val: totalExperience, label: "سنوات خبرة إجمالي الفريق", target: totalExperience},
         {val: data.members.length, label: "عضو في الفريق", target: data.members.length},
         {val: technologyCount, label: "أداة وتقنية", target: technologyCount}
