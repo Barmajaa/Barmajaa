@@ -28,14 +28,6 @@ export const data = {
             category: "Desktop",
             desc: "إدارة التقديم على الوظائف وتتبع أفكار المشاريع وسيرها وتسعيرها.",
             tags: ["Kotlin", "Jetpack Compose", "KMP"]
-        },
-        {
-            title: "مُنَظِّم مِيم أَلِف",
-            year: "1448",
-            comingSoon: false,
-            category: "Desktop",
-            desc: "إدارة التقديم على الوظائف وتتبع أفكار المشاريع وسيرها وتسعيرها.",
-            tags: ["Kotlin", "Jetpack Compose", "KMP"]
         }
     ],
     contacts: [
