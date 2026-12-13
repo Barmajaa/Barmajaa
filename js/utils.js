@@ -123,18 +123,23 @@ export function getAllTechnologies() {
     return Array.from(technologySet).sort((a, b) => a.localeCompare(b));
 }
 
+export function getCompletedProjects(projects = data.projects) {
+    return projects.filter(project => !project.comingSoon);
+}
+
 export function getProjectsByYear(projects) {
     const result = {};
-    projects.forEach(project => {
-        const year = yearToIslamic(parseInt(normalizeYear(project.year)));
+    getCompletedProjects(projects).forEach(project => {
+        const year = parseInt(normalizeYear(project.year), 10);
         result[year] = (result[year] || 0) + 1;
     });
     return result;
 }
 
 export function getFilteredProjects() {
-    if (chartState.selectedYear === "all") return data.projects;
-    return data.projects.filter(project => yearToIslamic(parseInt(normalizeYear(project.year))) === parseInt(chartState.selectedYear));
+    const projects = getCompletedProjects();
+    if (chartState.selectedYear === "all") return projects;
+    return projects.filter(project => parseInt(normalizeYear(project.year), 10) === parseInt(chartState.selectedYear, 10));
 }
 
 export function getTechnologyUsage(projects) {

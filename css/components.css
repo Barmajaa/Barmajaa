@@ -160,6 +160,16 @@
     transform: translateY(20px);
 }
 
+.project-card-coming-soon {
+    border: 2px dashed var(--accent);
+    background: linear-gradient(135deg, var(--accent-dim), var(--bg2) 68%);
+}
+
+.project-card-completed {
+    border: 2px solid var(--accent);
+    background: linear-gradient(135deg, var(--bg2), var(--accent-dim) 145%);
+}
+
 .project-card.visible {
     opacity: 1;
     transform: translateY(0);
@@ -190,9 +200,25 @@
 .proj-year {
     font-size: 10px;
     color: var(--accent);
-    margin-right: 12px;
     flex-shrink: 0;
     font-weight: 600;
+}
+
+.proj-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-right: 12px;
+    flex-shrink: 0;
+}
+
+.proj-status {
+    padding: 3px 8px;
+    border: 1px solid var(--accent);
+    border-radius: var(--card-radius);
+    color: var(--accent-light);
+    font-size: 10px;
+    white-space: nowrap;
 }
 
 .project-card p {

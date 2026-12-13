@@ -1,5 +1,5 @@
 import {data} from './data.js';
-import {toEasternNumber, getAllTechnologies, getMemberExperience, getTotalExperience, getTopTechnologyFromCVs, getAverageTechnologiesPerMember, getProjectsByYear, getTechnologyUsage, getCategoryUsage, yearToIslamic, normalizeYear} from './utils.js';
+import {toEasternNumber, getAllTechnologies, getMemberExperience, getTotalExperience, getTopTechnologyFromCVs, getAverageTechnologiesPerMember, getProjectsByYear, getTechnologyUsage, getCategoryUsage, getCompletedProjects} from './utils.js';
 
 export function renderStats() {
     const container = document.getElementById("statsContainer");
@@ -7,7 +7,7 @@ export function renderStats() {
     const totalExperience = getTotalExperience();
     const technologyCount = getAllTechnologies().length;
     const stats = [
-        {label: "مشروع مكتمل", target: data.projects.length},
+        {label: "مشروع مكتمل", target: getCompletedProjects().length},
         {label: "سنوات خبرة إجمالي الفريق", target: totalExperience},
         {label: "عضو في الفريق", target: data.members.length},
         {label: "أداة وتقنية", target: technologyCount}
@@ -24,12 +24,14 @@ export function renderProjects() {
     const container = document.getElementById("projectsContainer");
     if (!container) return;
     container.innerHTML = data.projects.map((project, index) => {
-        const islamicYear = yearToIslamic(parseInt(normalizeYear(project.year)));
         return `
-        <div class="pixel-card project-card" data-delay="${index * 80}">
+        <div class="pixel-card project-card${project.comingSoon ? ' project-card-coming-soon' : ' project-card-completed'}" data-delay="${index * 80}">
             <div class="proj-head">
                 <h3>${project.title}</h3>
-                <span class="proj-year">${toEasternNumber(islamicYear)}</span>
+                <span class="proj-meta">
+                    <span class="proj-year">${toEasternNumber(project.year)}</span>
+                    ${project.comingSoon ? '<span class="proj-status">قريبًا</span>' : ''}
+                </span>
             </div>
             <p>${project.desc}</p>
             <div class="tag-list">${project.tags.map(tag => `<span class="tag">${tag}</span>`).join("")}</div>
@@ -191,7 +193,7 @@ export function renderStatisticsKpis(projects) {
 export function renderStatisticsTable(projects) {
     const body = document.getElementById("statisticsTableBody");
     if (!body) return;
-    const totalProjects = data.projects.length;
+    const totalProjects = getCompletedProjects().length;
     const projectCount = projects.length;
     const technologyUsage = getTechnologyUsage(projects);
     const categoryUsage = getCategoryUsage(projects);

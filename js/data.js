@@ -21,13 +21,22 @@ export const data = {
         }
     ],
     projects: [
-        /*{
-            title: "متجر إلكتروني متكامل",
-            year: "2024",
-            category: "Web",
-            desc: "منصة تجارة إلكترونية بمرونة عالية، تدعم الدفع عبر البطاقات والمحافظ الرقمية، ونظام توصيل ذكي.",
-            tags: ["React", "Node.js", "MongoDB", "Stripe"]
-        }*/
+        {
+            title: "مُنَظِّم مِيم أَلِف",
+            year: "1448",
+            comingSoon: true,
+            category: "Desktop",
+            desc: "إدارة التقديم على الوظائف وتتبع أفكار المشاريع وسيرها وتسعيرها.",
+            tags: ["Kotlin", "Jetpack Compose", "KMP"]
+        },
+        {
+            title: "مُنَظِّم مِيم أَلِف",
+            year: "1448",
+            comingSoon: false,
+            category: "Desktop",
+            desc: "إدارة التقديم على الوظائف وتتبع أفكار المشاريع وسيرها وتسعيرها.",
+            tags: ["Kotlin", "Jetpack Compose", "KMP"]
+        }
     ],
     contacts: [
         {
