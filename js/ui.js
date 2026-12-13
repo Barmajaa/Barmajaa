@@ -1,25 +1,23 @@
-import {data, chartState} from './data.js';
-import {toEasternNumber, getAllTechnologies, getMemberExperience, getTotalExperience, getAllCvSkillsCount, getTopTechnologyFromCVs, getAverageTechnologiesPerMember, getProjectsByYear, getFilteredProjects, getTechnologyUsage, getCategoryUsage, extractTechnologiesFromMember, yearToIslamic, normalizeYear} from './utils.js';
+import {data} from './data.js';
+import {toEasternNumber, getAllTechnologies, getMemberExperience, getTotalExperience, getTopTechnologyFromCVs, getAverageTechnologiesPerMember, getProjectsByYear, getTechnologyUsage, getCategoryUsage, yearToIslamic, normalizeYear} from './utils.js';
 
 export function renderStats() {
     const container = document.getElementById("statsContainer");
     if (!container) return;
     const totalExperience = getTotalExperience();
     const technologyCount = getAllTechnologies().length;
-    const cvSkillsCount = getAllCvSkillsCount();
     const stats = [
-        {val: data.projects.length, label: "مشروع مكتمل", target: data.projects.length},
-        {val: totalExperience, label: "سنوات خبرة إجمالي الفريق", target: totalExperience},
-        {val: data.members.length, label: "عضو في الفريق", target: data.members.length},
-        {val: technologyCount, label: "أداة وتقنية", target: technologyCount}
+        {label: "مشروع مكتمل", target: data.projects.length},
+        {label: "سنوات خبرة إجمالي الفريق", target: totalExperience},
+        {label: "عضو في الفريق", target: data.members.length},
+        {label: "أداة وتقنية", target: technologyCount}
     ];
     container.innerHTML = stats.map(stat => `
         <div class="pixel-card stat-card" data-target="${stat.target}">
-            <div class="stat-val" data-count="0">٠</div>
+            <div class="stat-val">٠</div>
             <div class="stat-label">${stat.label}</div>
         </div>
     `).join("");
-    container.dataset.cvSkills = cvSkillsCount;
 }
 
 export function renderProjects() {

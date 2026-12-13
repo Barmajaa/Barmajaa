@@ -13,10 +13,6 @@ export function getCSSVariable(name) {
     return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 }
 
-export function splitTechnologyValue(value) {
-    return String(value).split(/[،,]\s*/).map(item => item.trim()).filter(Boolean).map(item => item.replace(/\((.*?)\)/g, "").trim()).filter(Boolean);
-}
-
 export function isLeapYear(hy) {
     return hy % 30 === 2 || hy % 30 === 5 || hy % 30 === 7 || hy % 30 === 10 || hy % 30 === 13 || hy % 30 === 16 || hy % 30 === 18 || hy % 30 === 21 || hy % 30 === 24 || hy % 30 === 26 || hy % 30 === 29;
 }
@@ -125,10 +121,6 @@ export function getAllTechnologies() {
         extractTechnologiesFromMember(member).forEach(tech => technologySet.add(tech));
     });
     return Array.from(technologySet).sort((a, b) => a.localeCompare(b));
-}
-
-export function getAllCvSkillsCount() {
-    return getAllTechnologies().length;
 }
 
 export function getProjectsByYear(projects) {

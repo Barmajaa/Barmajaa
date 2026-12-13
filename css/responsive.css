@@ -92,28 +92,6 @@
         font-size: 16px;
     }
 
-    .hero-inner {
-        animation: none;
-    }
-
-    .bg-layer-particles,
-    .bg-layer-waves,
-    .bg-layer-ripple,
-    .bg-layer-glow {
-        display: none !important;
-    }
-
-    .hero-bg-extreme::before {
-        filter: blur(40px) brightness(0.8) !important;
-        animation-duration: 30s !important;
-        transform: none !important;
-    }
-
-    .bg-layer-grid {
-        animation-duration: 60s !important;
-        opacity: 0.08 !important;
-    }
-
     .statistics-kpis {
         grid-template-columns: 1fr 1fr;
     }

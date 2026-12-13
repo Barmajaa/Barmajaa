@@ -8,7 +8,6 @@
 }
 
 .pixel-card:hover {
-    cursor: default;
     box-shadow: 0 0 0 2px var(--accent),
     0 4px 16px rgba(0, 0, 0, 0.4);
     transform: translateY(-2px);
@@ -218,10 +217,6 @@
     background: rgba(255, 255, 255, 0.03);
 }
 
-.tag:hover {
-    cursor: default;
-}
-
 .team-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
@@ -300,7 +295,6 @@
 }
 
 .skill-card:hover {
-    cursor: default;
     transform: translateY(-4px) scale(1.02);
     box-shadow: 0 6px 0 var(--accent-dim);
 }
@@ -559,7 +553,6 @@
 }
 
 .cv-category:hover {
-    cursor: default;
     box-shadow: 0 0 0 1px var(--accent);
     border-color: var(--accent-light);
 }
@@ -594,7 +587,6 @@
 }
 
 .cv-tech-tag:hover {
-    cursor: default;
     border-color: var(--accent);
     color: var(--accent-light);
     background: var(--accent-dim);
@@ -604,22 +596,6 @@
 
 .cv-content p {
     margin-bottom: 8px;
-}
-
-.cv-list {
-    list-style: disc;
-    padding-right: 24px;
-    padding-left: 0;
-    margin: 8px 0 12px;
-    direction: rtl;
-    text-align: right;
-}
-
-.cv-list li {
-    direction: rtl;
-    text-align: right;
-    unicode-bidi: embed;
-    margin-bottom: 6px;
 }
 
 .modal-close {
