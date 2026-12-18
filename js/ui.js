@@ -35,6 +35,10 @@ export function renderProjects() {
             </div>
             <p>${project.desc}</p>
             <div class="tag-list">${project.tags.map(tag => `<span class="tag">${tag}</span>`).join("")}</div>
+            <div class="project-links">
+                ${project.githubLink ? `<a class="pixel-btn small-btn" href="${project.githubLink}" target="_blank" rel="noopener noreferrer">مستودع GitHub</a>` : `<span class="pixel-btn small-btn project-link-disabled" aria-disabled="true">مستودع GitHub</span>`}
+                ${project.websiteLink ? `<a class="pixel-btn small-btn" href="${project.websiteLink}" target="_blank" rel="noopener noreferrer">الموقع الإلكتروني</a>` : `<span class="pixel-btn small-btn project-link-disabled" aria-disabled="true">الموقع الإلكتروني</span>`}
+            </div>
         </div>
     `
     }).join("");

@@ -234,6 +234,29 @@
     flex-wrap: wrap;
 }
 
+.project-links {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 20px;
+}
+
+.project-links a {
+    text-decoration: none;
+}
+
+.project-links .project-link-disabled,
+.project-links .project-link-disabled:hover,
+.project-links .project-link-disabled:active {
+    background: var(--bg3);
+    border-color: var(--border);
+    box-shadow: none;
+    color: var(--text-muted);
+    cursor: not-allowed;
+    opacity: 0.6;
+    transform: none;
+}
+
 .tag {
     padding: 3px 12px;
     border: 1px solid var(--accent);

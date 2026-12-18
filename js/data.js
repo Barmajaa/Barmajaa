@@ -27,7 +27,9 @@ export const data = {
             comingSoon: true,
             category: "Desktop",
             desc: "إدارة التقديم على الوظائف وتتبع أفكار المشاريع وسيرها وتسعيرها.",
-            tags: ["Kotlin", "Jetpack Compose", "KMP"]
+            tags: ["Kotlin", "Jetpack Compose", "KMP"],
+            githubLink: "https://github.com/Barmajaa/MunazzimMeemAlef",
+            websiteLink: ""
         }
     ],
     contacts: [
