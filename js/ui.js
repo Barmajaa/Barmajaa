@@ -33,6 +33,7 @@ export function renderProjects() {
                     ${project.comingSoon ? '<span class="proj-status">قريبًا</span>' : ''}
                 </span>
             </div>
+            ${renderProjectMedia(project)}
             <p>${project.desc}</p>
             <div class="tag-list">${project.tags.map(tag => `<span class="tag">${tag}</span>`).join("")}</div>
             <div class="project-links">
@@ -42,6 +43,173 @@ export function renderProjects() {
         </div>
     `
     }).join("");
+    initializeProjectMedia(container);
+}
+
+function renderProjectMedia(project) {
+    const media = Array.isArray(project.media) ? project.media.filter(item => item && item.src && ["image", "video"].includes(item.type)) : [];
+    if (!media.length) return "";
+
+    return `
+        <div class="project-media-carousel" data-project-carousel dir="rtl" role="region" aria-label="معاينة وسائط ${escapeHtml(project.title)}">
+            <div class="project-media-slides">
+                ${media.map((item, index) => `
+                    <div class="project-media-slide${index === 0 ? ' active' : ''}" data-media-slide ${index === 0 ? '' : 'hidden'}>
+                        ${item.type === "video" ? `
+                            <video src="${escapeHtml(item.src)}"${item.poster ? ` poster="${escapeHtml(item.poster)}"` : ''} controls muted playsinline preload="metadata" aria-label="${escapeHtml(item.alt || project.title)}"></video>
+                        ` : `
+                            <img src="${escapeHtml(item.src)}" alt="${escapeHtml(item.alt || project.title)}" loading="lazy"/>
+                        `}
+                        ${item.caption ? `<span class="project-media-caption">${escapeHtml(item.caption)}</span>` : ''}
+                    </div>
+                `).join("")}
+            </div>
+            ${media.length > 1 ? `
+                <button class="project-media-control project-media-previous" type="button" data-media-previous aria-label="الوسيط السابق"><span aria-hidden="true">‹</span></button>
+                <button class="project-media-control project-media-next" type="button" data-media-next aria-label="الوسيط التالي"><span aria-hidden="true">›</span></button>
+                <div class="project-media-indicators" aria-label="اختيار الوسيط">
+                    ${media.map((item, index) => `<button class="project-media-indicator${index === 0 ? ' active' : ''}" type="button" data-media-index="${index}" aria-label="عرض الوسيط ${toEasternNumber(index + 1)}" aria-pressed="${index === 0}"></button>`).join("")}
+                </div>
+                <span class="project-media-count" data-media-count dir="rtl" aria-live="polite">${toEasternNumber(1)} / ${toEasternNumber(media.length)}</span>
+            ` : ''}
+        </div>
+    `;
+}
+
+function initializeProjectMedia(container) {
+    const carousels = Array.from(container.querySelectorAll("[data-project-carousel]"));
+    if (!carousels.length) return;
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    carousels.forEach(carousel => {
+        const slides = Array.from(carousel.querySelectorAll("[data-media-slide]"));
+        if (slides.length < 2) return;
+
+        const indicators = Array.from(carousel.querySelectorAll("[data-media-index]"));
+        const count = carousel.querySelector("[data-media-count]");
+        const previousButton = carousel.querySelector("[data-media-previous]");
+        const nextButton = carousel.querySelector("[data-media-next]");
+        const interval = 5000;
+        let currentIndex = -1;
+        let timer = null;
+        let paused = false;
+        let carouselVisible = false;
+
+        function clearTimer() {
+            clearTimeout(timer);
+            timer = null;
+        }
+
+        function scheduleAdvance() {
+            clearTimer();
+            const activeVideo = slides[currentIndex].querySelector("video");
+            if (!carouselVisible || paused || reducedMotion || currentIndex === slides.length - 1 || (activeVideo && !activeVideo.paused && !activeVideo.ended)) return;
+            timer = setTimeout(() => showSlide(currentIndex + 1), interval);
+        }
+
+        function showSlide(index, animate = true) {
+            clearTimer();
+            const nextIndex = Math.max(0, Math.min(index, slides.length - 1));
+            if (nextIndex === currentIndex) {
+                scheduleAdvance();
+                return;
+            }
+            const previousIndex = currentIndex;
+            const direction = previousIndex < 0 ? "" : nextIndex > previousIndex ? "right" : "left";
+            const previousVideo = currentIndex < 0 ? null : slides[currentIndex].querySelector("video");
+            if (previousVideo) {
+                previousVideo.pause();
+                previousVideo.currentTime = 0;
+            }
+
+            currentIndex = nextIndex;
+            slides.forEach((slide, slideIndex) => {
+                const isActive = slideIndex === currentIndex;
+                const isOutgoing = animate && !reducedMotion && slideIndex === previousIndex && direction;
+                slide.hidden = !isActive && !isOutgoing;
+                slide.classList.toggle("active", isActive);
+                slide.classList.remove("slide-from-right", "slide-from-left", "slide-to-left", "slide-to-right");
+                if (isActive && animate && direction && !reducedMotion) {
+                    const animationClass = direction === "left" ? "slide-from-right" : "slide-from-left";
+                    slide.classList.add(animationClass);
+                    slide.addEventListener("animationend", () => slide.classList.remove(animationClass), {once: true});
+                } else if (isOutgoing) {
+                    const animationClass = `slide-to-${direction}`;
+                    slide.classList.add(animationClass);
+                    slide.addEventListener("animationend", () => {
+                        slide.classList.remove(animationClass);
+                        if (slide !== slides[currentIndex]) slide.hidden = true;
+                    }, {once: true});
+                }
+            });
+            indicators.forEach((indicator, indicatorIndex) => {
+                const isActive = indicatorIndex === currentIndex;
+                indicator.classList.toggle("active", isActive);
+                indicator.setAttribute("aria-pressed", String(isActive));
+            });
+            previousButton.disabled = currentIndex === 0;
+            nextButton.disabled = currentIndex === slides.length - 1;
+            if (count) count.textContent = `${toEasternNumber(currentIndex + 1)} / ${toEasternNumber(slides.length)}`;
+
+            const activeVideo = slides[currentIndex].querySelector("video");
+            if (activeVideo && !reducedMotion) {
+                const playback = activeVideo.play();
+                if (playback && typeof playback.catch === "function") playback.catch(scheduleAdvance);
+            } else {
+                scheduleAdvance();
+            }
+        }
+
+        previousButton.addEventListener("click", () => showSlide(currentIndex - 1));
+        nextButton.addEventListener("click", () => showSlide(currentIndex + 1));
+        indicators.forEach(indicator => {
+            indicator.addEventListener("click", () => showSlide(Number(indicator.dataset.mediaIndex)));
+        });
+
+        slides.forEach(slide => {
+            const video = slide.querySelector("video");
+            if (!video) return;
+            video.addEventListener("ended", () => {
+                if (carouselVisible && slide === slides[currentIndex]) showSlide(currentIndex + 1);
+            });
+            video.addEventListener("play", clearTimer);
+        });
+        carousel.addEventListener("pointerenter", () => {
+            paused = true;
+            clearTimer();
+        });
+        carousel.addEventListener("pointerleave", () => {
+            paused = false;
+            scheduleAdvance();
+        });
+        carousel.addEventListener("focusin", () => {
+            paused = true;
+            clearTimer();
+        });
+        carousel.addEventListener("focusout", event => {
+            if (!carousel.contains(event.relatedTarget)) {
+                paused = false;
+                scheduleAdvance();
+            }
+        });
+
+        const visibilityObserver = new IntersectionObserver(entries => {
+            carouselVisible = entries[0].isIntersecting;
+            if (carouselVisible) scheduleAdvance();
+            else clearTimer();
+        });
+        visibilityObserver.observe(carousel);
+        showSlide(0);
+    });
+}
+
+function escapeHtml(value) {
+    return String(value).replace(/[&<>"']/g, character => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[character]);
 }
 
 export function renderTeam() {
