@@ -65,12 +65,14 @@ function renderProjectMedia(project) {
                 `).join("")}
             </div>
             ${media.length > 1 ? `
-                <button class="project-media-control project-media-previous" type="button" data-media-previous aria-label="الوسيط السابق"><span aria-hidden="true">‹</span></button>
-                <button class="project-media-control project-media-next" type="button" data-media-next aria-label="الوسيط التالي"><span aria-hidden="true">›</span></button>
-                <div class="project-media-indicators" aria-label="اختيار الوسيط">
-                    ${media.map((item, index) => `<button class="project-media-indicator${index === 0 ? ' active' : ''}" type="button" data-media-index="${index}" aria-label="عرض الوسيط ${toEasternNumber(index + 1)}" aria-pressed="${index === 0}"></button>`).join("")}
+                <div class="project-media-toolbar">
+                    <button class="project-media-control project-media-previous" type="button" data-media-previous aria-label="الوسيط السابق"><span aria-hidden="true">‹</span></button>
+                    <div class="project-media-indicators" aria-label="اختيار الوسيط">
+                        ${media.map((item, index) => `<button class="project-media-indicator${index === 0 ? ' active' : ''}" type="button" data-media-index="${index}" aria-label="عرض الوسيط ${toEasternNumber(index + 1)}" aria-pressed="${index === 0}"></button>`).join("")}
+                    </div>
+                    <button class="project-media-control project-media-next" type="button" data-media-next aria-label="الوسيط التالي"><span aria-hidden="true">›</span></button>
+                    <span class="project-media-count" data-media-count dir="rtl" aria-live="polite">${toEasternNumber(1)} / ${toEasternNumber(media.length)}</span>
                 </div>
-                <span class="project-media-count" data-media-count dir="rtl" aria-live="polite">${toEasternNumber(1)} / ${toEasternNumber(media.length)}</span>
             ` : ''}
         </div>
     `;

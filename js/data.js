@@ -29,8 +29,14 @@ export const data = {
             desc: "إدارة التقديم على الوظائف وتتبع أفكار المشاريع وسيرها وتسعيرها.",
             tags: ["Kotlin", "Jetpack Compose", "KMP"],
             media: [
+                {type: "video", src: "videos/project-demo.mp4", poster: "images/project-poster.png", alt: "عرض للمشروع"},
                 {type: "image", src: "images/project-screen.png", alt: "لقطة من المشروع"},
-                {type: "video", src: "videos/project-demo.mp4", poster: "images/project-poster.png", alt: "عرض للمشروع"}
+                {type: "image", src: "images/project-screen.png", alt: "لقطة من المشروع"},
+                {type: "image", src: "images/project-screen.png", alt: "لقطة من المشروع"},
+                {type: "image", src: "images/project-screen.png", alt: "لقطة من المشروع"},
+                {type: "image", src: "images/project-screen.png", alt: "لقطة من المشروع"},
+                {type: "image", src: "images/project-screen.png", alt: "لقطة من المشروع"},
+                {type: "image", src: "images/project-screen.png", alt: "لقطة من المشروع"},
             ],
             githubLink: "https://github.com/Barmajaa/MunazzimMeemAlef",
             websiteLink: ""
