@@ -88,11 +88,18 @@ function initializeProjectMedia(container) {
         const count = carousel.querySelector("[data-media-count]");
         const previousButton = carousel.querySelector("[data-media-previous]");
         const nextButton = carousel.querySelector("[data-media-next]");
+        const mediaSlides = carousel.querySelector(".project-media-slides");
+        const slideAnimationClasses = ["slide-from-right", "slide-from-left", "slide-to-left", "slide-to-right"];
         const interval = 5000;
         let currentIndex = -1;
         let timer = null;
         let paused = false;
         let carouselVisible = false;
+        let pointerState = null;
+        let dragTargetIndex = null;
+        let settleTimer = null;
+        let suppressClick = false;
+        let clickSuppressionTimer = null;
 
         function clearTimer() {
             clearTimeout(timer);
@@ -106,8 +113,23 @@ function initializeProjectMedia(container) {
             timer = setTimeout(() => showSlide(currentIndex + 1), interval);
         }
 
+        function clearDragStyles() {
+            clearTimeout(settleTimer);
+            settleTimer = null;
+            dragTargetIndex = null;
+            mediaSlides.classList.remove("is-dragging", "is-settling");
+            slides.forEach((slide, slideIndex) => {
+                slide.style.transform = "";
+                slide.style.zIndex = "";
+                slide.classList.remove("is-drag-preview");
+                slide.hidden = slideIndex !== currentIndex;
+            });
+        }
+
         function showSlide(index, animate = true) {
             clearTimer();
+            pointerState = null;
+            clearDragStyles();
             const nextIndex = Math.max(0, Math.min(index, slides.length - 1));
             if (nextIndex === currentIndex) {
                 scheduleAdvance();
@@ -127,7 +149,7 @@ function initializeProjectMedia(container) {
                 const isOutgoing = animate && !reducedMotion && slideIndex === previousIndex && direction;
                 slide.hidden = !isActive && !isOutgoing;
                 slide.classList.toggle("active", isActive);
-                slide.classList.remove("slide-from-right", "slide-from-left", "slide-to-left", "slide-to-right");
+                slide.classList.remove(...slideAnimationClasses);
                 if (isActive && animate && direction && !reducedMotion) {
                     const animationClass = direction === "left" ? "slide-from-right" : "slide-from-left";
                     slide.classList.add(animationClass);
@@ -164,6 +186,143 @@ function initializeProjectMedia(container) {
         indicators.forEach(indicator => {
             indicator.addEventListener("click", () => showSlide(Number(indicator.dataset.mediaIndex)));
         });
+
+        function moveSlides(deltaX) {
+            const width = mediaSlides.clientWidth;
+            if (!width) return;
+
+            const swipeDirection = deltaX > 0 ? 1 : -1;
+            const nextIndex = currentIndex + (swipeDirection > 0 ? 1 : -1);
+            const hasTarget = deltaX !== 0 && nextIndex >= 0 && nextIndex < slides.length;
+            const nextDragTargetIndex = hasTarget ? nextIndex : null;
+
+            if (dragTargetIndex !== nextDragTargetIndex) {
+                if (dragTargetIndex !== null) {
+                    const oldTarget = slides[dragTargetIndex];
+                    oldTarget.hidden = true;
+                    oldTarget.style.transform = "";
+                    oldTarget.style.zIndex = "";
+                    oldTarget.classList.remove("is-drag-preview");
+                }
+                dragTargetIndex = nextDragTargetIndex;
+                if (dragTargetIndex !== null) {
+                    const target = slides[dragTargetIndex];
+                    target.hidden = false;
+                    target.classList.add("is-drag-preview");
+                    target.style.zIndex = "2";
+                }
+            }
+
+            const currentSlide = slides[currentIndex];
+            const offset = hasTarget
+                ? deltaX
+                : Math.sign(deltaX) * Math.min(Math.abs(deltaX) * 0.25, width * 0.25);
+            currentSlide.style.transform = `translateX(${offset}px)`;
+            currentSlide.style.zIndex = "1";
+
+            if (dragTargetIndex !== null) {
+                const targetOffset = deltaX < 0 ? width : -width;
+                slides[dragTargetIndex].style.transform = `translateX(${targetOffset + deltaX}px)`;
+            }
+        }
+
+        function finishSwipe(targetIndex, deltaX) {
+            const width = mediaSlides.clientWidth;
+            const target = dragTargetIndex === null ? null : slides[dragTargetIndex];
+            if (reducedMotion) {
+                if (targetIndex !== null && target) showSlide(targetIndex, false);
+                else {
+                    clearDragStyles();
+                    scheduleAdvance();
+                }
+                return;
+            }
+
+            mediaSlides.classList.remove("is-dragging");
+            mediaSlides.classList.add("is-settling");
+            void mediaSlides.offsetWidth;
+
+            if (targetIndex !== null && target && width) {
+                slides[currentIndex].style.transform = `translateX(${deltaX < 0 ? -width : width}px)`;
+                target.style.transform = "translateX(0px)";
+            } else {
+                slides[currentIndex].style.transform = "translateX(0px)";
+                if (target && width) target.style.transform = `translateX(${deltaX < 0 ? width : -width}px)`;
+            }
+
+            settleTimer = setTimeout(() => {
+                settleTimer = null;
+                if (targetIndex !== null && target) showSlide(targetIndex, false);
+                else {
+                    clearDragStyles();
+                    scheduleAdvance();
+                }
+            }, 240);
+        }
+
+        mediaSlides.addEventListener("pointerdown", event => {
+            if (event.pointerType !== "touch" || !event.isPrimary || mediaSlides.classList.contains("is-settling") || event.target.closest("button, a, input, select, textarea, [contenteditable='true']")) return;
+            const video = event.target.closest("video");
+            if (video) {
+                const bounds = video.getBoundingClientRect();
+                if (event.clientY >= bounds.bottom - Math.max(48, bounds.height * 0.15)) return;
+            }
+            pointerState = {pointerId: event.pointerId, startX: event.clientX, startY: event.clientY, startTime: event.timeStamp, dragging: false};
+        });
+        mediaSlides.addEventListener("pointermove", event => {
+            if (!pointerState || event.pointerId !== pointerState.pointerId) return;
+            const deltaX = event.clientX - pointerState.startX;
+            const deltaY = event.clientY - pointerState.startY;
+
+            if (!pointerState.dragging) {
+                if (Math.abs(deltaY) > 8 && Math.abs(deltaY) >= Math.abs(deltaX)) {
+                    pointerState = null;
+                    return;
+                }
+                if (Math.abs(deltaX) < 8 || Math.abs(deltaX) <= Math.abs(deltaY)) return;
+                pointerState.dragging = true;
+                slides.forEach(slide => slide.classList.remove(...slideAnimationClasses));
+                mediaSlides.classList.add("is-dragging");
+                clearTimer();
+                if (mediaSlides.setPointerCapture) mediaSlides.setPointerCapture(event.pointerId);
+            }
+
+            moveSlides(deltaX);
+        });
+        mediaSlides.addEventListener("pointerup", event => {
+            if (!pointerState || event.pointerId !== pointerState.pointerId) return;
+            const deltaX = event.clientX - pointerState.startX;
+            const gesture = pointerState;
+            pointerState = null;
+            if (!gesture.dragging) return;
+
+            moveSlides(deltaX);
+            const threshold = Math.max(45, mediaSlides.clientWidth * 0.18);
+            const elapsed = Math.max(1, event.timeStamp - gesture.startTime);
+            const isQuickFlick = Math.abs(deltaX) >= 20 && Math.abs(deltaX) / elapsed > 0.5;
+            const targetIndex = dragTargetIndex !== null && (Math.abs(deltaX) >= threshold || isQuickFlick) ? dragTargetIndex : null;
+            suppressClick = true;
+            clearTimeout(clickSuppressionTimer);
+            clickSuppressionTimer = setTimeout(() => {
+                suppressClick = false;
+                clickSuppressionTimer = null;
+            }, 400);
+            finishSwipe(targetIndex, deltaX);
+        });
+        mediaSlides.addEventListener("pointercancel", event => {
+            if (!pointerState || event.pointerId !== pointerState.pointerId) return;
+            const gesture = pointerState;
+            pointerState = null;
+            if (gesture.dragging) finishSwipe(null, event.clientX - gesture.startX);
+        });
+        mediaSlides.addEventListener("click", event => {
+            if (!suppressClick) return;
+            suppressClick = false;
+            clearTimeout(clickSuppressionTimer);
+            clickSuppressionTimer = null;
+            event.preventDefault();
+            event.stopPropagation();
+        }, true);
 
         slides.forEach(slide => {
             const video = slide.querySelector("video");

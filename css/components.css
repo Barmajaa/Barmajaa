@@ -269,6 +269,8 @@
 .project-media-slides {
     position: relative;
     aspect-ratio: 16 / 9;
+    touch-action: pan-y;
+    user-select: none;
 }
 
 .project-media-slide {
@@ -280,6 +282,19 @@
 
 .project-media-slide[hidden] {
     display: none;
+}
+
+.project-media-slides.is-dragging .project-media-slide {
+    animation: none;
+    transition: none;
+}
+
+.project-media-slides.is-settling .project-media-slide {
+    transition: transform 220ms ease-out;
+}
+
+.project-media-slide.is-drag-preview {
+    pointer-events: none;
 }
 
 .project-media-slide.slide-from-right {
