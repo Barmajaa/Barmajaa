@@ -1,4 +1,4 @@
-import {chartState} from './data.js';
+import {chartState, data} from './data.js';
 import {getCurrentIslamicDate, toEasternNumber} from './utils.js';
 import {applyTheme, restoreThemeFromStorage} from './theme.js';
 import {renderStats, renderProjects, renderTeam, renderSkills, renderContacts, closeCV, closeSkill, renderHomeAnalysis} from './ui.js';
@@ -53,52 +53,129 @@ document.querySelectorAll("[data-goto]").forEach(button => {
     });
 });
 
+const contactTabs = Array.from(document.querySelectorAll(".contact-tab"));
+contactTabs.forEach((tab, index) => {
+    tab.addEventListener("click", () => activateContactTab(tab));
+    tab.addEventListener("keydown", event => {
+        let nextIndex = index;
+        if (event.key === "ArrowLeft") nextIndex = (index + 1) % contactTabs.length;
+        else if (event.key === "ArrowRight") nextIndex = (index - 1 + contactTabs.length) % contactTabs.length;
+        else if (event.key === "Home") nextIndex = 0;
+        else if (event.key === "End") nextIndex = contactTabs.length - 1;
+        else return;
+        event.preventDefault();
+        contactTabs[nextIndex].focus();
+        activateContactTab(contactTabs[nextIndex]);
+    });
+});
+
+function activateContactTab(activeTab) {
+    contactTabs.forEach(tab => {
+        const selected = tab === activeTab;
+        tab.classList.toggle("active", selected);
+        tab.setAttribute("aria-selected", String(selected));
+        tab.tabIndex = selected ? 0 : -1;
+        document.getElementById(tab.getAttribute("aria-controls")).hidden = !selected;
+    });
+}
+
+const teamApplicationForm = document.getElementById("teamApplicationForm");
+const applicationCriteriaList = document.getElementById("applicationCriteriaList");
+applicationCriteriaList.innerHTML = data.applicationCriteria.map(criteria => `
+    <fieldset class="application-criteria">
+        <legend>${criteria.title}</legend>
+        <p class="application-criteria-question">${criteria.question}</p>
+        <div class="application-criteria-options">
+            <label><input type="radio" name="${criteria.name}" value="نعم" required/> ${criteria.yesLabel || "نعم"}</label>
+            <label><input type="radio" name="${criteria.name}" value="لا" required/> ${criteria.noLabel || "لا"}</label>
+        </div>
+    </fieldset>`).join("");
+const applicationCriteria = Array.from(teamApplicationForm.querySelectorAll(".application-criteria"));
+const applicationDetails = document.getElementById("applicationDetails");
+const applicationGateMessage = document.getElementById("applicationGateMessage");
+
+function updateApplicationEligibility() {
+    const isEligible = applicationCriteria.length > 0 && applicationCriteria.every(criteria =>
+        criteria.querySelector('input[type="radio"]:checked')?.value === "نعم"
+    );
+    applicationDetails.disabled = !isEligible;
+    applicationGateMessage.textContent = isEligible
+        ? "ممتاز! استوفيت جميع المعايير، يمكنك الآن إكمال بيانات التقديم."
+        : "اختر إجابتك للمتابعة؛ يجب استيفاء جميع المعايير لفتح بيانات التقديم.";
+    applicationGateMessage.classList.toggle("is-eligible", isEligible);
+}
+
+applicationCriteria.forEach(criteria => criteria.addEventListener("change", updateApplicationEligibility));
+teamApplicationForm.addEventListener("reset", () => requestAnimationFrame(updateApplicationEligibility));
+updateApplicationEligibility();
+
 document.querySelectorAll(".theme-swatch").forEach(swatch => {
     swatch.addEventListener("click", function () {
         applyTheme(this.dataset.color, this.dataset.light, this.dataset.dim, this);
     });
 });
 
-document.getElementById("contactForm").addEventListener("submit", function (event) {
-    event.preventDefault();
-    const form = this;
-    const submitBtn = form.querySelector('button[type="submit"]');
-    const originalText = submitBtn.textContent;
+function setupContactForm(form, successMessage) {
+    form.addEventListener("submit", function (event) {
+        event.preventDefault();
+        const form = this;
+        if (form.id === "teamApplicationForm") {
+            if (applicationDetails.disabled) {
+                applicationGateMessage.focus();
+                return;
+            }
+            const applicationMessageParts = [
+                `التخصص: ${form.querySelector("#applicantSpecialty").value.trim()}`,
+                form.querySelector("#applicantPortfolio").value.trim() ? `معرض الأعمال: ${form.querySelector("#applicantPortfolio").value.trim()}` : "",
+                ...Array.from(form.querySelectorAll(".application-criteria")).map(criteria => {
+                    const selectedAnswer = criteria.querySelector('input[type="radio"]:checked');
+                    return `${criteria.querySelector(".application-criteria-question").textContent.trim()}: ${selectedAnswer?.value || "غير مستوفى"}`;
+                }),
+                `نبذة وسبب التقديم: ${form.querySelector("#applicantMotivation").value.trim()}`
+            ].filter(Boolean);
+            form.querySelector("[name='message']").value = `طلب انضمام إلى فريق برمجة\n${applicationMessageParts.join("\n")}`;
+        }
+        const submitBtn = form.querySelector('button[type="submit"]');
+        const originalText = submitBtn.textContent;
 
-    submitBtn.disabled = true;
-    submitBtn.textContent = "جاري الإرسال...";
+        submitBtn.disabled = true;
+        submitBtn.textContent = "جاري الإرسال...";
 
-    let iframe = document.getElementById("hiddenIframe");
-    if (!iframe) {
-        iframe = document.createElement("iframe");
-        iframe.id = "hiddenIframe";
-        iframe.name = "hiddenIframe";
-        iframe.style.display = "none";
-        document.body.appendChild(iframe);
-    }
+        let iframe = document.getElementById("hiddenIframe");
+        if (!iframe) {
+            iframe = document.createElement("iframe");
+            iframe.id = "hiddenIframe";
+            iframe.name = "hiddenIframe";
+            iframe.style.display = "none";
+            document.body.appendChild(iframe);
+        }
 
-    form.target = "hiddenIframe";
-    form.action = "https://script.google.com/macros/s/AKfycbz3f0ojY8M-RpvcIlTcvMTdgceF-ZnHMlSI817_4juuJQ1SuzOibmJuF98pNYekT_b5/exec";
-    form.method = "POST";
+        form.target = "hiddenIframe";
+        form.action = "https://script.google.com/macros/s/AKfycbz3f0ojY8M-RpvcIlTcvMTdgceF-ZnHMlSI817_4juuJQ1SuzOibmJuF98pNYekT_b5/exec";
+        form.method = "POST";
 
-    iframe.onload = function () {
-        alert("✅ تم إرسال رسالتك بنجاح!");
-        form.reset();
-        submitBtn.disabled = false;
-        submitBtn.textContent = originalText;
-        iframe.onload = null;
-    };
-
-    setTimeout(function () {
-        if (submitBtn.disabled) {
+        iframe.onload = function () {
+            alert(successMessage);
+            form.reset();
             submitBtn.disabled = false;
             submitBtn.textContent = originalText;
-            alert("حدث خطأ في الإرسال، يرجى المحافظة على اتصالك والمحاولة مرة أخرى.");
-        }
-    }, 15000);
+            iframe.onload = null;
+        };
 
-    form.submit();
-});
+        setTimeout(function () {
+            if (submitBtn.disabled) {
+                submitBtn.disabled = false;
+                submitBtn.textContent = originalText;
+                alert("حدث خطأ في الإرسال، يرجى المحافظة على اتصالك والمحاولة مرة أخرى.");
+            }
+        }, 15000);
+
+        form.submit();
+    });
+}
+
+setupContactForm(document.getElementById("contactForm"), "✅ تم إرسال رسالتك بنجاح!");
+setupContactForm(document.getElementById("teamApplicationForm"), "✅ تم إرسال طلبك بنجاح!");
 
 document.getElementById("yearFilter").addEventListener("change", function () {
     chartState.selectedYear = this.value;

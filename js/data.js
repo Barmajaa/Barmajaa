@@ -1,4 +1,68 @@
 export const data = {
+    applicationCriteria: [
+        {
+            name: "gitWorkflowCriterion",
+            title: "استخدام Git وإدارة الفروع",
+            question: "هل تستطيع استخدام Git وإدارة الفروع (Branches) ودمجها (Merging) وحل تعارضات الدمج (Merge Conflicts)؟"
+        },
+        {
+            name: "gitProjectsCriterion",
+            title: "المشاريع باستخدام Git",
+            question: "هل أنجزت 3 مشاريع على الأقل باستخدام Git؟",
+            // yesLabel: "نعم، أنجزت ذلك",
+            // noLabel: "لا، ليس بعد"
+        },
+        {
+            name: "readOthersCodeCriterion",
+            title: "قراءة شيفرات الآخرين",
+            question: "هل تستطيع قراءة وفهم شيفرة برمجية (Code) كتبها مطور آخر، وتتبع طريقة عملها؟"
+        },
+        {
+            name: "programmingFundamentalsCriterion",
+            title: "أساسيات التخصص",
+            question: "هل تمتلك فهمًا جيدًا لأساسيات لغة البرمجة والتقنيات المرتبطة بتخصصك؟"
+        },
+        {
+            name: "debuggingCriterion",
+            title: "تحليل الأخطاء البرمجية",
+            question: "هل تستطيع تحليل الأخطاء البرمجية (Debugging)، وتحديد أسبابها، والوصول إلى حلول مناسبة بنفسك؟"
+        },
+        {
+            name: "cleanCodeCriterion",
+            title: "جودة الشيفرة البرمجية",
+            question: "هل تلتزم بكتابة شيفرة برمجية (Code) نظيفة ومنظمة وقابلة للتطوير والصيانة (Clean & Maintainable Code)؟"
+        },
+        {
+            name: "pullRequestsCriterion",
+            title: "طلبات السحب والمراجعة",
+            question: "هل سبق لك إنشاء Pull Requests ومراجعتها والتعامل مع الملاحظات المتعلقة بها؟"
+        },
+        {
+            name: "codeReviewCriterion",
+            title: "تقبّل مراجعة الشيفرة",
+            question: "هل تتقبل مراجعة شيفرتك البرمجية (Code) وانتقادها تقنيًا، وتستطيع التعامل مع الملاحظات وتحسين عملك بناءً عليها؟"
+        },
+        {
+            name: "deadlinesCriterion",
+            title: "الالتزام بالمواعيد",
+            question: "هل تستطيع الالتزام بالمهام المسندة إليك والمواعيد النهائية المتفق عليها، وإبلاغ الفريق مسبقًا عند توقع تأخير؟"
+        },
+        {
+            name: "communicationCriterion",
+            title: "التواصل وشرح القرارات",
+            question: "هل تستطيع شرح المشكلات والحلول والقرارات التقنية التي تتخذها بطريقة واضحة ومفهومة لبقية أعضاء الفريق بشكل تقني وبغير تقني؟"
+        },
+        {
+            name: "teamDecisionsCriterion",
+            title: "قرارات الفريق التقنية",
+            question: "هل تستطيع الالتزام بالقرارات التقنية التي يتفق عليها الفريق، حتى عند اختلافها مع وجهة نظرك الشخصية؟"
+        },
+        {
+            name: "continuousLearningCriterion",
+            title: "التعلم والتطوير المستمر",
+            question: "هل لديك استعداد لتعلم تقنيات وأدوات جديدة وتطوير مهاراتك باستمرار وفقًا لاحتياجات المشروع؟"
+        }
+    ],
     members: [
         {
             id: 0,

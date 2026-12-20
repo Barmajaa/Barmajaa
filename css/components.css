@@ -946,6 +946,184 @@
     max-width: 600px;
 }
 
+.contact-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 24px;
+    border-bottom: 1px solid var(--border);
+}
+
+.contact-tab {
+    padding: 10px 16px;
+    border: 1px solid var(--border);
+    border-bottom: 2px solid transparent;
+    border-radius: var(--card-radius) var(--card-radius) 0 0;
+    background: var(--bg2);
+    color: var(--text-muted);
+    font: inherit;
+    cursor: pointer;
+    transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+}
+
+.contact-tab:hover,
+.contact-tab:focus-visible {
+    color: var(--accent-light);
+    outline: none;
+}
+
+.contact-tab.active {
+    color: var(--text);
+    border-bottom-color: var(--accent);
+    background: var(--accent-dim);
+}
+
+.contact-tab-panel[hidden] {
+    display: none;
+}
+
+.application-step,
+.application-intro {
+    max-width: 600px;
+    padding: 18px 20px;
+}
+
+.application-step {
+    border-right: 3px solid var(--accent);
+    background: linear-gradient(135deg, var(--accent-dim), var(--bg2) 65%);
+}
+
+.application-step-heading {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.application-step-number {
+    display: grid;
+    flex: 0 0 36px;
+    height: 36px;
+    place-items: center;
+    border: 1px solid var(--accent);
+    border-radius: var(--card-radius);
+    color: var(--accent-light);
+    font-weight: 700;
+}
+
+.application-step-heading h3 {
+    margin: 0 0 4px;
+    color: var(--text);
+    font-size: 16px;
+}
+
+.application-step-heading p,
+.application-intro p {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+.application-criteria-list {
+    display: grid;
+    gap: 14px;
+}
+
+.application-criteria {
+    min-width: 0;
+    border: 1px solid var(--border);
+    border-radius: var(--card-radius);
+    padding: 12px 14px 14px;
+}
+
+.application-criteria legend,
+.application-details legend {
+    padding: 0 6px;
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.application-criteria-question {
+    margin: 0 0 12px;
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.application-criteria-options {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.application-criteria label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--card-radius);
+    background: var(--bg);
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
+}
+
+.application-criteria label:has(input:checked),
+.application-criteria label:focus-within {
+    border-color: var(--accent);
+    background: var(--accent-dim);
+    color: var(--text);
+}
+
+.application-criteria input[type="radio"] {
+    width: auto;
+    margin: 0;
+    accent-color: var(--accent);
+}
+
+.application-gate-message {
+    margin: 12px 0 0;
+    padding: 10px 12px;
+    border-radius: var(--card-radius);
+    background: var(--bg);
+    color: var(--text-muted);
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.application-gate-message.is-eligible {
+    background: var(--accent-dim);
+    color: var(--accent-light);
+}
+
+.application-intro {
+    margin: 0;
+    line-height: 1.8;
+}
+
+.application-details {
+    max-width: 600px;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    transition: opacity 0.2s ease;
+}
+
+.application-details:disabled {
+    opacity: 0.52;
+}
+
+.application-fields {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
 .contact-card {
     padding: 16px 20px;
     display: flex;

@@ -298,25 +298,79 @@
         <div class="inner-wrap">
             <p class="section-label">التَّوَاصُل مَعَ الفَرِيق</p>
             <h2 class="section-title">كيف تجدنا؟</h2>
-            <div class="contact-links" id="contactLinks"></div>
-            <form class="contact-form" id="contactForm">
-                <input type="hidden" name="accent" id="themeAccent" value="#8b1a1a">
-                <input type="hidden" name="light" id="themeLight" value="#c0392b">
-                <input type="hidden" name="dim" id="themeDim" value="rgba(139,26,26,0.15)">
-                <div class="form-group">
-                    <label for="fname">الاسم</label>
-                    <input type="text" id="fname" name="name" placeholder="عبد الباري بن محمد" required/>
-                </div>
-                <div class="form-group">
-                    <label for="femail">البريد الإلكتروني</label>
-                    <input type="email" id="femail" name="email" placeholder="email@example.com" required/>
-                </div>
-                <div class="form-group">
-                    <label for="fmsg">الرسالة</label>
-                    <textarea id="fmsg" name="message" rows="5" placeholder="اكتب رسالتك للفريق هنا..." required></textarea>
-                </div>
-                <button type="submit" class="pixel-btn full-width">إرسال الرسالة</button>
-            </form>
+            <div class="contact-tabs" role="tablist" aria-label="خيارات التواصل" aria-orientation="horizontal">
+                <button type="button" class="contact-tab active" id="contactMessageTab" role="tab" aria-selected="true" aria-controls="contactMessagePanel" tabindex="0">التواصل العام</button>
+                <button type="button" class="contact-tab" id="teamApplicationTab" role="tab" aria-selected="false" aria-controls="teamApplicationPanel" tabindex="-1">التقديم على الفريق</button>
+            </div>
+            <div class="contact-tab-panel" id="contactMessagePanel" role="tabpanel" aria-labelledby="contactMessageTab">
+                <div class="contact-links" id="contactLinks"></div>
+                <form class="contact-form" id="contactForm">
+                    <input type="hidden" name="accent" id="themeAccent" value="#8b1a1a">
+                    <input type="hidden" name="light" id="themeLight" value="#c0392b">
+                    <input type="hidden" name="dim" id="themeDim" value="rgba(139,26,26,0.15)">
+                    <div class="form-group">
+                        <label for="fname">الاسم</label>
+                        <input type="text" id="fname" name="name" placeholder="عبد الباري بن محمد" required/>
+                    </div>
+                    <div class="form-group">
+                        <label for="femail">البريد الإلكتروني</label>
+                        <input type="email" id="femail" name="email" placeholder="email@example.com" required/>
+                    </div>
+                    <div class="form-group">
+                        <label for="fmsg">الرسالة</label>
+                        <textarea id="fmsg" name="message" rows="5" placeholder="اكتب رسالتك للفريق هنا..." required></textarea>
+                    </div>
+                    <button type="submit" class="pixel-btn full-width">إرسال الرسالة</button>
+                </form>
+            </div>
+            <div class="contact-tab-panel" id="teamApplicationPanel" role="tabpanel" aria-labelledby="teamApplicationTab" hidden>
+                <form class="contact-form" id="teamApplicationForm">
+                    <input type="hidden" name="accent" value="#8b1a1a">
+                    <input type="hidden" name="light" value="#c0392b">
+                    <input type="hidden" name="dim" value="rgba(139,26,26,0.15)">
+                    <input type="hidden" name="message" id="applicationMessage">
+                    <div class="application-step pixel-card">
+                        <div class="application-step-heading">
+                            <span class="application-step-number" aria-hidden="true">١</span>
+                            <div>
+                                <h3>تحقّق من شروط الانضمام</h3>
+                                <p>أجب عن جميع المعايير أولًا؛ ستتمكن من إكمال بياناتك عند استيفاء الشروط.</p>
+                            </div>
+                        </div>
+                        <div class="application-criteria-list" id="applicationCriteriaList"></div>
+                        <p class="application-gate-message" id="applicationGateMessage" role="status" aria-live="polite" tabindex="-1">اختر إجابتك للمتابعة؛ يجب استيفاء جميع المعايير لفتح بيانات التقديم.</p>
+                    </div>
+                    <div class="application-intro pixel-card">
+                        <p>هل ترغب في الانضمام إلى فريق برمجة؟ أخبرنا عن مهاراتك وخبراتك، وسنتواصل معك.</p>
+                    </div>
+                    <fieldset class="application-details" id="applicationDetails" disabled>
+                        <legend>بيانات التقديم</legend>
+                        <div class="application-fields">
+                            <div class="form-group">
+                                <label for="applicantName">الاسم</label>
+                                <input type="text" id="applicantName" name="name" autocomplete="name" required/>
+                            </div>
+                            <div class="form-group">
+                                <label for="applicantEmail">البريد الإلكتروني</label>
+                                <input type="email" id="applicantEmail" name="email" autocomplete="email" placeholder="email@example.com" required/>
+                            </div>
+                            <div class="form-group">
+                                <label for="applicantSpecialty">المجال أو التخصص</label>
+                                <input type="text" id="applicantSpecialty" placeholder="مثال: تطوير الويب أو التصميم" required/>
+                            </div>
+                            <div class="form-group">
+                                <label for="applicantPortfolio">رابط معرض الأعمال أو حساب GitHub (اختياري)</label>
+                                <input type="url" id="applicantPortfolio" placeholder="https://"/>
+                            </div>
+                            <div class="form-group">
+                                <label for="applicantMotivation">عرّفنا بنفسك ولماذا ترغب بالانضمام</label>
+                                <textarea id="applicantMotivation" rows="5" placeholder="اكتب نبذة عن خبراتك ومهاراتك..." required></textarea>
+                            </div>
+                            <button type="submit" class="pixel-btn full-width">إرسال طلب التقديم</button>
+                        </div>
+                    </fieldset>
+                </form>
+            </div>
         </div>
     </section>
 </main>

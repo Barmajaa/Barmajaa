@@ -180,6 +180,15 @@
         padding-right: 16px;
     }
 
+    .application-step,
+    .application-intro {
+        padding: 16px;
+    }
+
+    .application-criteria-options {
+        grid-template-columns: 1fr;
+    }
+
     .stats-wrap,
     .home-analysis {
         padding-left: 16px;
