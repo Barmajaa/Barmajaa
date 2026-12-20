@@ -29,6 +29,11 @@ document.getElementById("cvModal").addEventListener("click", function (event) {
     if (event.target === this) closeCV();
 });
 document.getElementById("cvModalClose").addEventListener("click", closeCV);
+document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape" && document.getElementById("cvModal").classList.contains("active")) {
+        closeCV();
+    }
+});
 
 document.querySelectorAll(".nav-btn").forEach(button => {
     button.addEventListener("click", function () {
