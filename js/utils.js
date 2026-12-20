@@ -9,6 +9,65 @@ export function toEasternNumber(value) {
     return String(value).replace(/\d/g, digit => "٠١٢٣٤٥٦٧٨٩"[digit]);
 }
 
+const localizableAttributes = ["aria-label", "aria-valuetext", "placeholder", "title", "alt"];
+const excludedNumeralSelector = "script, style, code, pre, kbd, samp";
+
+function localizeTextNode(node) {
+    if (node.parentElement?.closest(excludedNumeralSelector)) return;
+    const localized = toEasternNumber(node.nodeValue);
+    if (localized !== node.nodeValue) node.nodeValue = localized;
+}
+
+function localizeAttribute(element, name) {
+    if (!localizableAttributes.includes(name)) return;
+    const value = element.getAttribute(name);
+    if (value === null) return;
+    const localized = toEasternNumber(value);
+    if (localized !== value) element.setAttribute(name, localized);
+}
+
+function localizeNode(node) {
+    if (node.nodeType === Node.TEXT_NODE) {
+        localizeTextNode(node);
+        return;
+    }
+    if (node.nodeType !== Node.ELEMENT_NODE) return;
+
+    localizableAttributes.forEach(name => localizeAttribute(node, name));
+    const walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) localizeTextNode(walker.currentNode);
+    node.querySelectorAll(localizableAttributes.map(name => `[${name}]`).join(",")).forEach(element => {
+        localizableAttributes.forEach(name => localizeAttribute(element, name));
+    });
+}
+
+export function localizePageNumbers(root = globalThis.document?.body) {
+    if (!root) return null;
+
+    localizeNode(root);
+    if (typeof MutationObserver === "undefined") return null;
+
+    const observer = new MutationObserver(records => {
+        records.forEach(record => {
+            if (record.type === "characterData") {
+                localizeTextNode(record.target);
+            } else if (record.type === "attributes") {
+                localizeAttribute(record.target, record.attributeName);
+            } else {
+                record.addedNodes.forEach(localizeNode);
+            }
+        });
+    });
+    observer.observe(root, {
+        attributes: true,
+        attributeFilter: localizableAttributes,
+        characterData: true,
+        childList: true,
+        subtree: true
+    });
+    return observer;
+}
+
 export function getCSSVariable(name) {
     return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 }

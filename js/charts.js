@@ -205,7 +205,7 @@ export function drawTechnologyChart() {
         ctx.font = "11px RooyinFree";
         ctx.textAlign = "right";
         ctx.textBaseline = "middle";
-        ctx.fillText(technology, width - 12, y + barHeight / 2);
+        ctx.fillText(toEasternNumber(technology), width - 12, y + barHeight / 2);
 
         ctx.fillStyle = colors.light;
         ctx.textAlign = "left";
@@ -282,7 +282,7 @@ export function drawCategoryChart() {
         ctx.font = "11px RooyinFree";
         ctx.textAlign = "right";
         ctx.textBaseline = "middle";
-        ctx.fillText(category, legendX - 8, y + 5);
+        ctx.fillText(toEasternNumber(category), legendX - 8, y + 5);
 
         ctx.fillStyle = colors.muted;
         ctx.textAlign = "left";
@@ -367,7 +367,7 @@ export function drawSkillsRadarChart() {
                     ? "top"
                     : "middle";
 
-        ctx.fillText(labels[index], labelX, labelY);
+        ctx.fillText(toEasternNumber(labels[index]), labelX, labelY);
     }
 
     ctx.beginPath();

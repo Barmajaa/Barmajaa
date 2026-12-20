@@ -1,5 +1,5 @@
 import {chartState, data} from './data.js';
-import {getCurrentIslamicDate, toEasternNumber} from './utils.js';
+import {getCurrentIslamicDate, localizePageNumbers, toEasternNumber} from './utils.js';
 import {applyTheme, restoreThemeFromStorage} from './theme.js';
 import {renderStats, renderProjects, renderTeam, renderSkills, renderContacts, closeCV, closeSkill, renderHomeAnalysis} from './ui.js';
 import {renderStatistics, populateYearFilter} from './statistics.js';
@@ -7,6 +7,7 @@ import {gotoSection, animateSectionElements} from './navigation.js';
 import {animateStats, typeHero} from './animation.js';
 
 document.addEventListener("DOMContentLoaded", function () {
+    localizePageNumbers();
     restoreThemeFromStorage();
     updateHijriDate();
     setInterval(updateHijriDate, 60000);
