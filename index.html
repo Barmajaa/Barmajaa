@@ -270,9 +270,21 @@
     </section>
     <div id="cvModal" class="modal-overlay">
         <div class="modal-content pixel-card">
-            <span class="modal-close" id="cvModalClose">x</span>
+            <button type="button" class="modal-close" id="cvModalClose" aria-label="إغلاق">x</button>
             <h2 class="modal-title">السيرة الذاتية</h2>
             <div id="cvContent" class="cv-content"></div>
+        </div>
+    </div>
+    <div id="skillModal" class="modal-overlay" aria-hidden="true">
+        <div class="modal-content pixel-card skill-modal-content" role="dialog" aria-modal="true" aria-labelledby="skillModalTitle">
+            <button type="button" class="modal-close" id="skillModalClose" aria-label="إغلاق">x</button>
+            <h2 class="modal-title" id="skillModalTitle"></h2>
+            <p class="skill-modal-description" id="skillModalDescription" dir="rtl"></p>
+            <div class="skill-modal-source" dir="ltr">
+                <p class="skill-modal-source-label" dir="rtl">نص المصدر (بالإنجليزية):</p>
+                <blockquote class="skill-modal-quote" id="skillModalQuote" lang="en"></blockquote>
+                <a class="skill-modal-source-link" id="skillModalSource" target="_blank" rel="noopener noreferrer" dir="rtl"></a>
+            </div>
         </div>
     </div>
     <section id="skills" class="page-section">

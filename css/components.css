@@ -865,7 +865,11 @@
     border-top: var(--accent-border-width) solid var(--accent);
     border-radius: var(--card-radius);
     padding: 16px 8px;
+    width: 100%;
     text-align: center;
+    font: inherit;
+    color: var(--text);
+    cursor: pointer;
     transition: all 0.25s;
     opacity: 0;
     transform: scale(0.92);
@@ -890,6 +894,47 @@
     font-weight: 600;
     color: var(--text);
     display: block;
+    word-break: break-word;
+}
+
+.skill-modal-description {
+    color: var(--text-muted);
+    font-size: 15px;
+    line-height: 1.5;
+}
+
+.skill-modal-source {
+    margin-top: 20px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+}
+
+.skill-modal-source-label {
+    color: var(--accent-light);
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    text-align: right;
+}
+
+.skill-modal-quote {
+    border-left: 3px solid var(--accent);
+    color: var(--text-muted);
+    font-size: 14px;
+    line-height: 1.7;
+    margin: 0;
+    padding: 4px 12px;
+}
+
+.skill-modal-source-link {
+    color: var(--accent-light);
+    display: inline-block;
+    font-size: 12px;
+    margin-top: 10px;
+    overflow-wrap: anywhere;
+}
+
+.skill-modal-content .modal-title {
     word-break: break-word;
 }
 
@@ -1104,6 +1149,7 @@
 .modal-title {
     color: var(--accent);
     margin-bottom: 16px;
+    padding-left: 32px;
     direction: rtl;
 }
 
@@ -1185,18 +1231,34 @@
 }
 
 .modal-close {
+    align-items: center;
+    appearance: none;
+    background: transparent;
+    border: 0;
+    display: flex;
+    font-size: 26px;
+    font-weight: 400;
+    height: 32px;
+    justify-content: center;
     position: absolute;
     top: 12px;
     left: 20px;
-    font-size: 28px;
     color: var(--text-muted);
     cursor: pointer;
     transition: color 0.2s;
     line-height: 1;
+    padding: 0;
+    text-align: center;
+    width: 32px;
 }
 
 .modal-close:hover {
     color: var(--text);
+}
+
+.modal-close:focus-visible {
+    outline: 2px solid var(--accent-light);
+    outline-offset: 3px;
 }
 
 .statistics-wrap {

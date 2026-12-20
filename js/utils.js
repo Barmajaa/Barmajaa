@@ -123,6 +123,18 @@ export function getAllTechnologies() {
     return Array.from(technologySet).sort((a, b) => a.localeCompare(b));
 }
 
+export function getSkillDetails(technology) {
+    for (const member of data.members) {
+        const details = member.skillDetails?.[technology];
+        if (details) return details;
+    }
+    return null;
+}
+
+export function getSkillDescription(technology) {
+    return getSkillDetails(technology)?.description || "";
+}
+
 export function getCompletedProjects(projects = data.projects) {
     return projects.filter(project => !project.comingSoon);
 }

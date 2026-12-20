@@ -1,5 +1,5 @@
 import {data} from './data.js';
-import {toEasternNumber, getAllTechnologies, getMemberExperience, getTotalExperience, getTopTechnologyFromCVs, getAverageTechnologiesPerMember, getProjectsByYear, getTechnologyUsage, getCategoryUsage, getCompletedProjects} from './utils.js';
+import {toEasternNumber, getAllTechnologies, getSkillDetails, getMemberExperience, getTotalExperience, getTopTechnologyFromCVs, getAverageTechnologiesPerMember, getProjectsByYear, getTechnologyUsage, getCategoryUsage, getCompletedProjects} from './utils.js';
 
 export function renderStats() {
     const container = document.getElementById("statsContainer");
@@ -707,10 +707,43 @@ export function renderSkills() {
     if (!container) return;
     const technologies = getAllTechnologies();
     container.innerHTML = technologies.map((technology, index) => `
-        <div class="skill-card" data-delay="${index * 50}">
-            <span class="skill-name">${technology}</span>
-        </div>
+        <button type="button" class="skill-card" data-delay="${index * 50}" aria-haspopup="dialog">
+            <span class="skill-name">${escapeHtml(technology)}</span>
+        </button>
     `).join("");
+    container.querySelectorAll(".skill-card").forEach((button, index) => {
+        button.addEventListener("click", () => openSkill(technologies[index], button));
+    });
+}
+
+let skillModalTrigger = null;
+
+export function openSkill(technology, trigger) {
+    const modal = document.getElementById("skillModal");
+    if (!modal) return;
+    const details = getSkillDetails(technology);
+    document.getElementById("skillModalTitle").textContent = technology;
+    document.getElementById("skillModalDescription").textContent = details?.description || "لا تتوفر تفاصيل لهذه المهارة حاليًا.";
+    const quote = document.getElementById("skillModalQuote");
+    quote.textContent = details?.quote || "";
+    quote.hidden = !details?.quote;
+    const source = document.getElementById("skillModalSource");
+    source.href = details?.url || "#";
+    source.textContent = details?.source ? `المصدر: ${details.source}` : "المصدر غير متوفر";
+    source.hidden = !details?.url;
+    modal.classList.add("active");
+    modal.setAttribute("aria-hidden", "false");
+    skillModalTrigger = trigger;
+    document.getElementById("skillModalClose").focus();
+}
+
+export function closeSkill() {
+    const modal = document.getElementById("skillModal");
+    if (!modal) return;
+    modal.classList.remove("active");
+    modal.setAttribute("aria-hidden", "true");
+    if (skillModalTrigger) skillModalTrigger.focus();
+    skillModalTrigger = null;
 }
 
 export function renderContacts() {

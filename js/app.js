@@ -1,7 +1,7 @@
 import {chartState} from './data.js';
 import {getCurrentIslamicDate, toEasternNumber} from './utils.js';
 import {applyTheme, restoreThemeFromStorage} from './theme.js';
-import {renderStats, renderProjects, renderTeam, renderSkills, renderContacts, closeCV, renderHomeAnalysis} from './ui.js';
+import {renderStats, renderProjects, renderTeam, renderSkills, renderContacts, closeCV, closeSkill, renderHomeAnalysis} from './ui.js';
 import {renderStatistics, populateYearFilter} from './statistics.js';
 import {gotoSection, animateSectionElements} from './navigation.js';
 import {animateStats, typeHero} from './animation.js';
@@ -29,9 +29,16 @@ document.getElementById("cvModal").addEventListener("click", function (event) {
     if (event.target === this) closeCV();
 });
 document.getElementById("cvModalClose").addEventListener("click", closeCV);
+document.getElementById("skillModal").addEventListener("click", function (event) {
+    if (event.target === this) closeSkill();
+});
+document.getElementById("skillModalClose").addEventListener("click", closeSkill);
 document.addEventListener("keydown", function (event) {
     if (event.key === "Escape" && document.getElementById("cvModal").classList.contains("active")) {
         closeCV();
+    }
+    if (event.key === "Escape" && document.getElementById("skillModal").classList.contains("active")) {
+        closeSkill();
     }
 });
 
