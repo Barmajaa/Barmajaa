@@ -46,6 +46,16 @@ export function renderProjects() {
     initializeProjectMedia(container);
 }
 
+const PROJECT_MEDIA_ICON_SPRITE = "images/icons/media.svg";
+
+function projectMediaIcon(name) {
+    return `<svg class="project-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="${PROJECT_MEDIA_ICON_SPRITE}#${name}"></use></svg>`;
+}
+
+function setProjectMediaIcon(button, name) {
+    button.querySelector("use").setAttribute("href", `${PROJECT_MEDIA_ICON_SPRITE}#${name}`);
+}
+
 function renderProjectMedia(project) {
     const media = Array.isArray(project.media) ? project.media.filter(item => item && item.src && ["image", "video"].includes(item.type)) : [];
     if (!media.length) return "";
@@ -56,9 +66,19 @@ function renderProjectMedia(project) {
                 ${media.map((item, index) => `
                     <div class="project-media-slide${index === 0 ? ' active' : ''}" data-media-slide ${index === 0 ? '' : 'hidden'}>
                         ${item.type === "video" ? `
-                            <video src="${escapeHtml(item.src)}"${item.poster ? ` poster="${escapeHtml(item.poster)}"` : ''} controls muted playsinline preload="metadata" aria-label="${escapeHtml(item.alt || project.title)}"></video>
+                            <div class="project-video-player" data-video-player>
+                                <video class="project-video-player-video" src="${escapeHtml(item.src)}"${item.poster ? ` poster="${escapeHtml(item.poster)}"` : ''} muted playsinline preload="none" aria-label="${escapeHtml(item.alt || project.title)}"></video>
+                                <div class="project-video-controls" data-video-controls>
+                                    <button class="project-video-control" type="button" data-video-play aria-label="تشغيل الفيديو">${projectMediaIcon("play")}</button>
+                                    <time class="project-video-time" data-video-current>٠:٠٠</time>
+                                    <input class="project-video-seek" type="range" data-video-seek min="0" max="100" value="0" step="0.1" aria-label="موضع الفيديو" disabled/>
+                                    <time class="project-video-time" data-video-duration>٠:٠٠</time>
+                                    <button class="project-video-control" type="button" data-video-mute aria-label="تشغيل الصوت" aria-pressed="false">${projectMediaIcon("volume-muted")}</button>
+                                </div>
+                            </div>
+                            <button class="project-media-expand" type="button" data-video-expand aria-label="تكبير معاينة الفيديو">${projectMediaIcon("expand")}</button>
                         ` : `
-                            <img src="${escapeHtml(item.src)}" alt="${escapeHtml(item.alt || project.title)}" loading="lazy"/>
+                            <img src="${escapeHtml(item.src)}" alt="${escapeHtml(item.alt || project.title)}" loading="lazy" data-project-image role="button" tabindex="0" aria-label="فتح الصورة المكبرة: ${escapeHtml(item.alt || project.title)}"/>
                         `}
                         ${item.caption ? `<span class="project-media-caption">${escapeHtml(item.caption)}</span>` : ''}
                     </div>
@@ -66,16 +86,309 @@ function renderProjectMedia(project) {
             </div>
             ${media.length > 1 ? `
                 <div class="project-media-toolbar">
-                    <button class="project-media-control project-media-previous" type="button" data-media-previous aria-label="الوسيط السابق"><span aria-hidden="true">‹</span></button>
+                    <button class="project-media-control project-media-previous" type="button" data-media-previous aria-label="الوسيط السابق"><span aria-hidden="true">${projectMediaIcon("chevron-right")}</span></button>
                     <div class="project-media-indicators" aria-label="اختيار الوسيط">
                         ${media.map((item, index) => `<button class="project-media-indicator${index === 0 ? ' active' : ''}" type="button" data-media-index="${index}" aria-label="عرض الوسيط ${toEasternNumber(index + 1)}" aria-pressed="${index === 0}"></button>`).join("")}
                     </div>
-                    <button class="project-media-control project-media-next" type="button" data-media-next aria-label="الوسيط التالي"><span aria-hidden="true">›</span></button>
+                    <button class="project-media-control project-media-next" type="button" data-media-next aria-label="الوسيط التالي"><span aria-hidden="true">${projectMediaIcon("chevron-left")}</span></button>
                     <span class="project-media-count" data-media-count dir="rtl" aria-live="polite">${toEasternNumber(1)} / ${toEasternNumber(media.length)}</span>
                 </div>
             ` : ''}
         </div>
     `;
+}
+
+let projectImageViewer = null;
+let projectImageViewerImages = [];
+let projectImageViewerIndex = 0;
+let projectImageViewerTrigger = null;
+let projectImageViewerRestoreCarousel = null;
+let projectImageViewerPreviousOverflow = "";
+let projectVideoViewer = null;
+let projectVideoViewerPlayer = null;
+let projectVideoViewerTrigger = null;
+let projectVideoViewerPlayerParent = null;
+let projectVideoViewerPlayerNextSibling = null;
+let projectVideoViewerPreviousOverflow = "";
+
+function initializeProjectImageViewer(carousel, slides, restoreCarouselSlide) {
+    const images = slides.flatMap((slide, slideIndex) => {
+        const image = slide.querySelector("[data-project-image]");
+        if (!image) return [];
+        const caption = slide.querySelector(".project-media-caption");
+        return [{slideIndex, src: image.getAttribute("src"), alt: image.alt, caption: caption ? caption.textContent : ""}];
+    });
+    if (!images.length) return;
+
+    ensureProjectImageViewer();
+    const imageElements = Array.from(carousel.querySelectorAll("[data-project-image]"));
+    imageElements.forEach((image, index) => {
+        image.addEventListener("click", () => openProjectImageViewer(images, index, image, restoreCarouselSlide));
+        image.addEventListener("keydown", event => {
+            if (event.key !== "Enter" && event.key !== " ") return;
+            event.preventDefault();
+            openProjectImageViewer(images, index, image, restoreCarouselSlide);
+        });
+    });
+}
+
+function ensureProjectImageViewer() {
+    if (projectImageViewer) return;
+
+    projectImageViewer = document.createElement("div");
+    projectImageViewer.className = "project-image-viewer";
+    projectImageViewer.setAttribute("data-project-image-viewer", "");
+    projectImageViewer.setAttribute("role", "dialog");
+    projectImageViewer.setAttribute("aria-modal", "true");
+    projectImageViewer.setAttribute("aria-label", "عارض صور المشروع");
+    projectImageViewer.setAttribute("aria-hidden", "true");
+    projectImageViewer.tabIndex = -1;
+    projectImageViewer.innerHTML = `
+        <button class="project-image-viewer-control project-image-viewer-close" type="button" data-image-viewer-close aria-label="إغلاق الصورة">${projectMediaIcon("close")}</button>
+        <button class="project-image-viewer-control project-image-viewer-previous" type="button" data-image-viewer-previous aria-label="الصورة التالية"><span aria-hidden="true">${projectMediaIcon("chevron-right")}</span></button>
+        <div class="project-image-viewer-content">
+            <img class="project-image-viewer-image" data-image-viewer-image alt=""/>
+            <p class="project-image-viewer-caption" data-image-viewer-caption hidden></p>
+            <span class="project-image-viewer-count" data-image-viewer-count aria-live="polite"></span>
+        </div>
+        <button class="project-image-viewer-control project-image-viewer-next" type="button" data-image-viewer-next aria-label="الصورة السابقة"><span aria-hidden="true">${projectMediaIcon("chevron-left")}</span></button>
+    `;
+    document.body.appendChild(projectImageViewer);
+
+    const closeButton = projectImageViewer.querySelector("[data-image-viewer-close]");
+    const previousButton = projectImageViewer.querySelector("[data-image-viewer-previous]");
+    const nextButton = projectImageViewer.querySelector("[data-image-viewer-next]");
+    closeButton.addEventListener("click", closeProjectImageViewer);
+    previousButton.addEventListener("click", () => showProjectImageViewerImage(projectImageViewerIndex + 1));
+    nextButton.addEventListener("click", () => showProjectImageViewerImage(projectImageViewerIndex - 1));
+    projectImageViewer.addEventListener("click", event => {
+        if (event.target === projectImageViewer) closeProjectImageViewer();
+    });
+    projectImageViewer.addEventListener("keydown", event => {
+        if (event.key === "Escape") {
+            event.preventDefault();
+            closeProjectImageViewer();
+        } else if (event.key === "ArrowLeft") {
+            event.preventDefault();
+            showProjectImageViewerImage(projectImageViewerIndex + 1);
+        } else if (event.key === "ArrowRight") {
+            event.preventDefault();
+            showProjectImageViewerImage(projectImageViewerIndex - 1);
+        } else if (event.key === "Tab") {
+            const focusable = Array.from(projectImageViewer.querySelectorAll("button:not(:disabled):not([hidden])"));
+            const first = focusable[0];
+            const last = focusable[focusable.length - 1];
+            if (event.shiftKey && document.activeElement === first) {
+                event.preventDefault();
+                last.focus();
+            } else if (!event.shiftKey && document.activeElement === last) {
+                event.preventDefault();
+                first.focus();
+            }
+        }
+    });
+}
+
+function openProjectImageViewer(images, index, trigger, restoreCarouselSlide) {
+    projectImageViewerImages = images;
+    projectImageViewerIndex = index;
+    projectImageViewerTrigger = trigger;
+    projectImageViewerRestoreCarousel = restoreCarouselSlide;
+    projectImageViewerPreviousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    projectImageViewer.classList.add("active");
+    projectImageViewer.setAttribute("aria-hidden", "false");
+    showProjectImageViewerImage(index);
+    projectImageViewer.querySelector("[data-image-viewer-close]").focus();
+}
+
+function showProjectImageViewerImage(index) {
+    if (!projectImageViewer || !projectImageViewerImages.length) return;
+    projectImageViewerIndex = Math.max(0, Math.min(index, projectImageViewerImages.length - 1));
+    const image = projectImageViewerImages[projectImageViewerIndex];
+    const imageElement = projectImageViewer.querySelector("[data-image-viewer-image]");
+    const caption = projectImageViewer.querySelector("[data-image-viewer-caption]");
+    const previousButton = projectImageViewer.querySelector("[data-image-viewer-previous]");
+    const nextButton = projectImageViewer.querySelector("[data-image-viewer-next]");
+    imageElement.src = image.src;
+    imageElement.alt = image.alt;
+    caption.textContent = image.caption;
+    caption.hidden = !image.caption;
+    previousButton.disabled = projectImageViewerIndex === projectImageViewerImages.length - 1;
+    nextButton.disabled = projectImageViewerIndex === 0;
+    previousButton.hidden = projectImageViewerImages.length < 2;
+    nextButton.hidden = projectImageViewerImages.length < 2;
+    projectImageViewer.querySelector("[data-image-viewer-count]").textContent = `${toEasternNumber(projectImageViewerIndex + 1)} / ${toEasternNumber(projectImageViewerImages.length)}`;
+}
+
+function closeProjectImageViewer() {
+    if (!projectImageViewer || !projectImageViewer.classList.contains("active")) return;
+    projectImageViewer.classList.remove("active");
+    projectImageViewer.setAttribute("aria-hidden", "true");
+    document.body.style.overflow = projectImageViewerPreviousOverflow;
+    projectImageViewer.querySelector("[data-image-viewer-image]").removeAttribute("src");
+    const trigger = projectImageViewerTrigger;
+    const image = projectImageViewerImages[projectImageViewerIndex];
+    const restoreCarouselSlide = projectImageViewerRestoreCarousel;
+    projectImageViewerImages = [];
+    projectImageViewerTrigger = null;
+    projectImageViewerRestoreCarousel = null;
+    if (image && restoreCarouselSlide) restoreCarouselSlide(image.slideIndex);
+    if (trigger && trigger.isConnected) trigger.focus();
+}
+
+function initializeProjectVideoViewer(slides) {
+    const videos = slides.flatMap(slide => {
+        const video = slide.querySelector("video");
+        const player = slide.querySelector("[data-video-player]");
+        const button = slide.querySelector("[data-video-expand]");
+        return video && player && button ? [{video, player, button, caption: slide.querySelector(".project-media-caption")}] : [];
+    });
+    if (!videos.length) return;
+
+    ensureProjectVideoViewer();
+    videos.forEach(({video, player, button, caption}) => {
+        initializeProjectVideoControls(player, video);
+        button.addEventListener("click", () => openProjectVideoViewer(player, button, caption));
+    });
+}
+
+function initializeProjectVideoControls(player, video) {
+    const playButton = player.querySelector("[data-video-play]");
+    const muteButton = player.querySelector("[data-video-mute]");
+    const seekInput = player.querySelector("[data-video-seek]");
+    const currentTime = player.querySelector("[data-video-current]");
+    const durationTime = player.querySelector("[data-video-duration]");
+
+    function updateControls() {
+        const duration = Number.isFinite(video.duration) ? video.duration : 0;
+        const current = Number.isFinite(video.currentTime) ? video.currentTime : 0;
+        currentTime.textContent = formatProjectVideoTime(current);
+        durationTime.textContent = formatProjectVideoTime(duration);
+        seekInput.disabled = duration <= 0;
+        seekInput.value = duration > 0 ? String(current / duration * 100) : "0";
+        seekInput.setAttribute("aria-valuetext", `${formatProjectVideoTime(current)} من ${formatProjectVideoTime(duration)}`);
+        playButton.setAttribute("aria-label", video.paused || video.ended ? "تشغيل الفيديو" : "إيقاف الفيديو مؤقتًا");
+        setProjectMediaIcon(playButton, video.paused || video.ended ? "play" : "pause");
+        muteButton.setAttribute("aria-label", video.muted ? "تشغيل الصوت" : "كتم الصوت");
+        muteButton.setAttribute("aria-pressed", String(video.muted));
+        setProjectMediaIcon(muteButton, video.muted ? "volume-muted" : "volume");
+    }
+
+    playButton.addEventListener("click", () => {
+        if (video.paused || video.ended) {
+            const playback = video.play();
+            if (playback && typeof playback.catch === "function") playback.catch(updateControls);
+        } else {
+            video.pause();
+        }
+    });
+    muteButton.addEventListener("click", () => {
+        video.muted = !video.muted;
+        updateControls();
+    });
+    seekInput.addEventListener("input", () => {
+        if (!Number.isFinite(video.duration) || video.duration <= 0) return;
+        video.currentTime = video.duration * Number(seekInput.value) / 100;
+    });
+    ["durationchange", "loadedmetadata", "timeupdate", "seeked", "play", "pause", "ended", "volumechange"].forEach(eventName => {
+        video.addEventListener(eventName, updateControls);
+    });
+    updateControls();
+}
+
+function formatProjectVideoTime(seconds) {
+    const totalSeconds = Math.floor(Math.max(0, seconds));
+    const hours = Math.floor(totalSeconds / 3600);
+    const minutes = Math.floor(totalSeconds % 3600 / 60);
+    const remainingSeconds = String(totalSeconds % 60).padStart(2, "0");
+    const time = hours > 0 ? `${hours}:${String(minutes).padStart(2, "0")}:${remainingSeconds}` : `${minutes}:${remainingSeconds}`;
+    return toEasternNumber(time);
+}
+
+function ensureProjectVideoViewer() {
+    if (projectVideoViewer) return;
+
+    projectVideoViewer = document.createElement("div");
+    projectVideoViewer.className = "project-video-viewer";
+    projectVideoViewer.setAttribute("data-project-video-viewer", "");
+    projectVideoViewer.setAttribute("role", "dialog");
+    projectVideoViewer.setAttribute("aria-modal", "true");
+    projectVideoViewer.setAttribute("aria-label", "معاينة فيديو المشروع");
+    projectVideoViewer.setAttribute("aria-hidden", "true");
+    projectVideoViewer.tabIndex = -1;
+    projectVideoViewer.innerHTML = `
+        <button class="project-video-viewer-close" type="button" data-video-viewer-close aria-label="إغلاق الفيديو">${projectMediaIcon("close")}</button>
+        <div class="project-video-viewer-content">
+            <div class="project-video-viewer-slot" data-video-viewer-slot></div>
+            <p class="project-video-viewer-caption" data-video-viewer-caption hidden></p>
+        </div>
+    `;
+    document.body.appendChild(projectVideoViewer);
+
+    const closeButton = projectVideoViewer.querySelector("[data-video-viewer-close]");
+    closeButton.addEventListener("click", closeProjectVideoViewer);
+    projectVideoViewer.addEventListener("click", event => {
+        if (event.target === projectVideoViewer) closeProjectVideoViewer();
+    });
+    projectVideoViewer.addEventListener("keydown", event => {
+        if (event.key === "Escape") {
+            event.preventDefault();
+            closeProjectVideoViewer();
+        } else if (event.key === "Tab") {
+            const focusable = Array.from(projectVideoViewer.querySelectorAll("button:not(:disabled), input:not(:disabled)"));
+            const first = focusable[0];
+            const last = focusable[focusable.length - 1];
+            if (event.shiftKey && document.activeElement === first) {
+                event.preventDefault();
+                last.focus();
+            } else if (!event.shiftKey && document.activeElement === last) {
+                event.preventDefault();
+                first.focus();
+            }
+        }
+    });
+}
+
+function openProjectVideoViewer(player, trigger, caption) {
+    projectVideoViewerPlayer = player;
+    projectVideoViewerTrigger = trigger;
+    projectVideoViewerPlayerParent = player.parentNode;
+    projectVideoViewerPlayerNextSibling = player.nextSibling;
+    projectVideoViewerPreviousOverflow = document.body.style.overflow;
+    const captionElement = projectVideoViewer.querySelector("[data-video-viewer-caption]");
+    captionElement.textContent = caption ? caption.textContent : "";
+    captionElement.hidden = !captionElement.textContent;
+    player.classList.add("project-video-viewer-player");
+    projectVideoViewer.querySelector("[data-video-viewer-slot]").appendChild(player);
+    document.body.style.overflow = "hidden";
+    projectVideoViewer.classList.add("active");
+    projectVideoViewer.setAttribute("aria-hidden", "false");
+    projectVideoViewer.querySelector("[data-video-viewer-close]").focus();
+}
+
+function closeProjectVideoViewer() {
+    if (!projectVideoViewer || !projectVideoViewer.classList.contains("active")) return;
+    const player = projectVideoViewerPlayer;
+    if (player && projectVideoViewerPlayerParent) {
+        const video = player.querySelector("video");
+        video.pause();
+        player.classList.remove("project-video-viewer-player");
+        if (projectVideoViewerPlayerNextSibling && projectVideoViewerPlayerNextSibling.parentNode === projectVideoViewerPlayerParent) {
+            projectVideoViewerPlayerParent.insertBefore(player, projectVideoViewerPlayerNextSibling);
+        } else {
+            projectVideoViewerPlayerParent.appendChild(player);
+        }
+    }
+    projectVideoViewer.classList.remove("active");
+    projectVideoViewer.setAttribute("aria-hidden", "true");
+    document.body.style.overflow = projectVideoViewerPreviousOverflow;
+    const trigger = projectVideoViewerTrigger;
+    projectVideoViewerPlayer = null;
+    projectVideoViewerTrigger = null;
+    projectVideoViewerPlayerParent = null;
+    projectVideoViewerPlayerNextSibling = null;
+    if (trigger && trigger.isConnected) trigger.focus();
 }
 
 function initializeProjectMedia(container) {
@@ -84,6 +397,8 @@ function initializeProjectMedia(container) {
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     carousels.forEach(carousel => {
         const slides = Array.from(carousel.querySelectorAll("[data-media-slide]"));
+        initializeProjectImageViewer(carousel, slides, slides.length > 1 ? index => showSlide(index, false) : null);
+        initializeProjectVideoViewer(slides);
         if (slides.length < 2) return;
 
         const indicators = Array.from(carousel.querySelectorAll("[data-media-index]"));
@@ -111,8 +426,11 @@ function initializeProjectMedia(container) {
         function scheduleAdvance() {
             clearTimer();
             const activeVideo = slides[currentIndex].querySelector("video");
-            if (!carouselVisible || paused || reducedMotion || currentIndex === slides.length - 1 || (activeVideo && !activeVideo.paused && !activeVideo.ended)) return;
-            timer = setTimeout(() => showSlide(currentIndex + 1), interval);
+            if (!carouselVisible || paused || reducedMotion || (projectVideoViewer && projectVideoViewer.classList.contains("active")) || currentIndex === slides.length - 1 || (activeVideo && !activeVideo.paused && !activeVideo.ended)) return;
+            timer = setTimeout(() => {
+                timer = null;
+                if (!projectVideoViewer || !projectVideoViewer.classList.contains("active")) showSlide(currentIndex + 1);
+            }, interval);
         }
 
         function clearDragStyles() {
@@ -142,7 +460,6 @@ function initializeProjectMedia(container) {
             const previousVideo = currentIndex < 0 ? null : slides[currentIndex].querySelector("video");
             if (previousVideo) {
                 previousVideo.pause();
-                previousVideo.currentTime = 0;
             }
 
             currentIndex = nextIndex;
@@ -174,13 +491,7 @@ function initializeProjectMedia(container) {
             nextButton.disabled = currentIndex === slides.length - 1;
             if (count) count.textContent = `${toEasternNumber(currentIndex + 1)} / ${toEasternNumber(slides.length)}`;
 
-            const activeVideo = slides[currentIndex].querySelector("video");
-            if (activeVideo && !reducedMotion) {
-                const playback = activeVideo.play();
-                if (playback && typeof playback.catch === "function") playback.catch(scheduleAdvance);
-            } else {
-                scheduleAdvance();
-            }
+            scheduleAdvance();
         }
 
         previousButton.addEventListener("click", () => showSlide(currentIndex - 1));
@@ -330,7 +641,7 @@ function initializeProjectMedia(container) {
             const video = slide.querySelector("video");
             if (!video) return;
             video.addEventListener("ended", () => {
-                if (carouselVisible && slide === slides[currentIndex]) showSlide(currentIndex + 1);
+                if (carouselVisible && slide === slides[currentIndex] && (!projectVideoViewer || !projectVideoViewer.classList.contains("active"))) showSlide(currentIndex + 1);
             });
             video.addEventListener("play", clearTimer);
         });
