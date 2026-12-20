@@ -34,11 +34,10 @@ document.getElementById("skillModal").addEventListener("click", function (event)
 });
 document.getElementById("skillModalClose").addEventListener("click", closeSkill);
 document.addEventListener("keydown", function (event) {
-    if (event.key === "Escape" && document.getElementById("cvModal").classList.contains("active")) {
-        closeCV();
-    }
     if (event.key === "Escape" && document.getElementById("skillModal").classList.contains("active")) {
         closeSkill();
+    } else if (event.key === "Escape" && document.getElementById("cvModal").classList.contains("active")) {
+        closeCV();
     }
 });
 

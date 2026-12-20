@@ -806,9 +806,9 @@ export function openCV(id) {
     Object.entries(member.cvDetails).forEach(([category, techs]) => {
         html += `
             <div class="cv-category">
-                <div class="cv-category-title">${category}</div>
+                <div class="cv-category-title">${escapeHtml(category)}</div>
                 <div class="cv-tech-list">
-                    ${techs.map(tech => `<span class="cv-tech-tag">${tech}</span>`).join('')}
+                    ${techs.map(tech => `<button type="button" class="cv-tech-tag" aria-haspopup="dialog">${escapeHtml(tech)}</button>`).join('')}
                 </div>
             </div>
         `;
@@ -816,6 +816,9 @@ export function openCV(id) {
 
     html += `</div>`;
     content.innerHTML = html;
+    content.querySelectorAll(".cv-tech-tag").forEach(button => {
+        button.addEventListener("click", () => openSkill(button.textContent, button));
+    });
     document.getElementById("cvModal").classList.add("active");
 }
 
