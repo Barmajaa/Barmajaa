@@ -135,11 +135,15 @@ export function getSkillDescription(technology) {
     return getSkillDetails(technology)?.description || "";
 }
 
-export function getCompletedProjects(projects = data.projects) {
+export function getAllProjects() {
+    return [...data.projects, ...data.contributedProjects];
+}
+
+export function getCompletedProjects(projects = getAllProjects()) {
     return projects.filter(project => !project.comingSoon);
 }
 
-export function getProjectsByYear(projects) {
+export function getProjectsByYear(projects = getAllProjects()) {
     const result = {};
     getCompletedProjects(projects).forEach(project => {
         const year = parseInt(normalizeYear(project.year), 10);

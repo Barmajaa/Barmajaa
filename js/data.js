@@ -163,6 +163,7 @@ export const data = {
             websiteLink: ""
         }
     ],
+    contributedProjects: [],
     contacts: [
         {
             icon: "■",

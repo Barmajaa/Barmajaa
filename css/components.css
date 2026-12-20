@@ -154,6 +154,10 @@
     gap: 24px;
 }
 
+.projects-group {
+    margin-top: 48px;
+}
+
 .project-card {
     padding: 24px;
     opacity: 0;

@@ -21,10 +21,14 @@ export function renderStats() {
 }
 
 export function renderProjects() {
-    const container = document.getElementById("projectsContainer");
-    if (!container) return;
-    container.innerHTML = data.projects.map((project, index) => {
-        return `
+    const projectLists = [
+        {containerId: "projectsContainer", projects: data.projects},
+        {containerId: "contributedProjectsContainer", projects: data.contributedProjects}
+    ];
+    projectLists.forEach(({containerId, projects}) => {
+        const container = document.getElementById(containerId);
+        if (!container) return;
+        container.innerHTML = projects.map((project, index) => `
         <div class="pixel-card project-card${project.comingSoon ? ' project-card-coming-soon' : ' project-card-completed'}" data-delay="${index * 80}">
             <div class="proj-head">
                 <h3>${project.title}</h3>
@@ -41,9 +45,9 @@ export function renderProjects() {
                 ${project.websiteLink ? `<a class="pixel-btn small-btn" href="${project.websiteLink}" target="_blank" rel="noopener noreferrer">الموقع الإلكتروني</a>` : `<span class="pixel-btn small-btn project-link-disabled" aria-disabled="true">الموقع الإلكتروني</span>`}
             </div>
         </div>
-    `
-    }).join("");
-    initializeProjectMedia(container);
+    `).join("");
+        initializeProjectMedia(container);
+    });
 }
 
 const PROJECT_MEDIA_ICON_SPRITE = "images/icons/media.svg";
@@ -827,7 +831,7 @@ export function closeCV() {
 }
 
 export function renderHomeAnalysis() {
-    const yearStats = getProjectsByYear(data.projects);
+    const yearStats = getProjectsByYear();
     const years = Object.keys(yearStats);
     const bestYear = years.length ? years.reduce((best, year) => yearStats[year] > yearStats[best] ? year : best, years[0]) : null;
     const topTechFromCV = getTopTechnologyFromCVs();
