@@ -81,6 +81,7 @@
         <button class="nav-btn" data-section="projects">المشاريع</button>
         <button class="nav-btn" data-section="skills">المهارات</button>
         <button class="nav-btn" data-section="team">الفريق</button>
+        <button class="nav-btn" data-section="posts">المنشورات</button>
         <button class="nav-btn" data-section="statistics">الإحصائيات</button>
         <button class="nav-btn" data-section="contact">التواصل</button>
     </nav>
@@ -163,6 +164,29 @@
                 <h3 class="section-title" id="contributedProjectsTitle">مشاريع ساهمنا فيها</h3>
                 <div class="projects-grid" id="contributedProjectsContainer"></div>
             </section>
+        </div>
+    </section>
+    <section id="posts" class="page-section">
+        <div class="inner-wrap">
+            <p class="section-label">مقالات وتحديثات الفريق</p>
+            <h2 class="section-title">المنشورات</h2>
+            <div class="posts-tabs" role="tablist" aria-label="تصنيف المنشورات" aria-orientation="horizontal">
+                <button type="button" class="posts-tab active" id="articlesTab" role="tab" aria-selected="true" aria-controls="articlesPanel" tabindex="0">المقالات</button>
+                <button type="button" class="posts-tab" id="newsTab" role="tab" aria-selected="false" aria-controls="newsPanel" tabindex="-1">الأخبار</button>
+            </div>
+            <p class="posts-status" id="postsStatus" role="status" aria-live="polite">جاري تحميل المنشورات...</p>
+            <div class="posts-tab-panel" id="articlesPanel" role="tabpanel" aria-labelledby="articlesTab">
+                <div class="posts-grid" id="articlesList"></div>
+            </div>
+            <div class="posts-tab-panel" id="newsPanel" role="tabpanel" aria-labelledby="newsTab" hidden>
+                <div class="posts-grid" id="newsList"></div>
+            </div>
+            <article class="post-detail pixel-card" id="postDetail" aria-labelledby="postDetailTitle" hidden>
+                <button type="button" class="pixel-btn small-btn post-back" id="postBackButton">العودة إلى المنشورات</button>
+                <p class="post-detail-meta" id="postDetailMeta"></p>
+                <h3 id="postDetailTitle"></h3>
+                <div class="post-body" id="postDetailContent"></div>
+            </article>
         </div>
     </section>
     <section id="statistics" class="page-section">

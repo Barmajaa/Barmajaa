@@ -5,6 +5,7 @@ import {renderStats, renderProjects, renderTeam, renderSkills, renderContacts, c
 import {renderStatistics, populateYearFilter} from './statistics.js';
 import {gotoSection, animateSectionElements} from './navigation.js';
 import {animateStats, typeHero} from './animation.js';
+import {initializePosts} from './posts.js';
 
 document.addEventListener("DOMContentLoaded", function () {
     localizePageNumbers();
@@ -16,6 +17,7 @@ document.addEventListener("DOMContentLoaded", function () {
     renderTeam();
     renderSkills();
     renderContacts();
+    initializePosts();
     renderHomeAnalysis();
     populateYearFilter();
     renderStatistics();

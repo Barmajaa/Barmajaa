@@ -986,6 +986,170 @@
     display: none;
 }
 
+.posts-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 24px;
+    border-bottom: 1px solid var(--border);
+}
+
+.posts-tab {
+    padding: 10px 16px;
+    border: 1px solid var(--border);
+    border-bottom: 2px solid transparent;
+    border-radius: var(--card-radius) var(--card-radius) 0 0;
+    background: var(--bg2);
+    color: var(--text-muted);
+    font: inherit;
+    cursor: pointer;
+    transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+}
+
+.posts-tab:hover,
+.posts-tab:focus-visible {
+    color: var(--accent-light);
+    outline: none;
+}
+
+.posts-tab.active {
+    color: var(--text);
+    border-bottom-color: var(--accent);
+    background: var(--accent-dim);
+}
+
+.posts-tabs[hidden],
+.posts-tab-panel[hidden],
+.posts-status[hidden],
+.post-detail[hidden] {
+    display: none;
+}
+
+.posts-status {
+    color: var(--text-muted);
+    font-size: 13px;
+}
+
+.posts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 20px;
+}
+
+.post-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 22px;
+}
+
+.post-card h3 {
+    margin: 0 0 10px;
+    color: var(--text);
+    font-size: 18px;
+}
+
+.post-card p {
+    color: var(--text-muted);
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+.post-card .post-card-excerpt {
+    flex: 1;
+    margin: 0 0 18px;
+}
+
+.post-card-meta,
+.post-detail-meta {
+    color: var(--accent-light);
+    font-size: 12px;
+}
+
+.post-detail {
+    padding: 24px;
+}
+
+.post-back {
+    margin-bottom: 24px;
+}
+
+.post-detail h3 {
+    margin: 8px 0 24px;
+    font-size: clamp(22px, 4vw, 32px);
+}
+
+.post-body {
+    color: var(--text);
+    line-height: 1.9;
+    overflow-wrap: anywhere;
+}
+
+.post-body h1,
+.post-body h2,
+.post-body h3,
+.post-body h4,
+.post-body h5,
+.post-body h6 {
+    margin: 28px 0 12px;
+    color: var(--accent-light);
+}
+
+.post-body p,
+.post-body ul,
+.post-body ol,
+.post-body blockquote {
+    margin: 0 0 16px;
+}
+
+.post-body a {
+    color: var(--accent-light);
+}
+
+.post-body img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 20px auto;
+    border: 1px solid var(--border);
+    border-radius: var(--card-radius);
+}
+
+.post-body blockquote {
+    padding: 10px 16px;
+    border-right: 3px solid var(--accent);
+    color: var(--text-muted);
+    background: var(--bg3);
+}
+
+.post-body pre {
+    overflow-x: auto;
+    padding: 16px;
+    border: 1px solid var(--border);
+    border-radius: var(--card-radius);
+    background: var(--bg3);
+    direction: ltr;
+    text-align: left;
+}
+
+.post-body code {
+    padding: 2px 5px;
+    border-radius: 3px;
+    background: var(--bg3);
+    direction: ltr;
+}
+
+.post-body pre code {
+    padding: 0;
+    background: transparent;
+}
+
+.post-body hr {
+    margin: 24px 0;
+    border: 0;
+    border-top: 1px solid var(--border);
+}
+
 .application-step,
 .application-intro {
     max-width: 600px;
