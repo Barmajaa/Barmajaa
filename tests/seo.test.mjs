@@ -44,3 +44,21 @@ test("sitemap contains the canonical page and a valid modification date", () => 
     assert.ok(sitemap.includes(`<loc>${canonical}</loc>`));
     assert.match(sitemap, /<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/);
 });
+
+test("homepage omits the added overview and keeps section links crawlable", () => {
+    assert.doesNotMatch(html, /class="seo-overview"/);
+
+    for (const section of ["home", "projects", "skills", "team", "posts", "statistics", "contact"]) {
+        assert.match(html, new RegExp(`<a class="nav-btn[^\"]*" href="#${section}" data-section="${section}"`));
+    }
+});
+
+test("organization structured data includes supported expertise and contact details", () => {
+    const jsonLd = html.match(/<script type="application\/ld\+json">\s*([\s\S]*?)\s*<\/script>/)?.[1];
+    const graph = JSON.parse(jsonLd)["@graph"];
+    const organization = graph.find(item => item["@type"] === "Organization");
+
+    assert.ok(organization.knowsAbout.includes("تطوير التطبيقات"));
+    assert.equal(organization.contactPoint.email, "barmajaa.tech@gmail.com");
+    assert.equal(organization.contactPoint.contactType, "التواصل العام");
+});

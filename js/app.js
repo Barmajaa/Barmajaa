@@ -44,11 +44,22 @@ document.addEventListener("keydown", function (event) {
     }
 });
 
-document.querySelectorAll(".nav-btn").forEach(button => {
-    button.addEventListener("click", function () {
-        gotoSection(this.dataset.section);
+document.querySelectorAll(".nav-btn").forEach(link => {
+    link.addEventListener("click", function (event) {
+        event.preventDefault();
+        const section = this.dataset.section;
+        gotoSection(section);
+        if (window.location.hash !== `#${section}`) window.history.pushState(null, "", `#${section}`);
     });
 });
+
+window.addEventListener("popstate", () => {
+    const section = window.location.hash.slice(1) || "home";
+    if (document.getElementById(section)?.classList.contains("page-section")) gotoSection(section);
+});
+
+const initialSection = window.location.hash.slice(1);
+if (document.getElementById(initialSection)?.classList.contains("page-section")) gotoSection(initialSection);
 
 document.querySelectorAll("[data-goto]").forEach(button => {
     button.addEventListener("click", function () {
