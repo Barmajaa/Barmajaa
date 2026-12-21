@@ -72,6 +72,7 @@
     }
 
     .projects-grid,
+    .posts-grid,
     .team-grid {
         grid-template-columns: 1fr;
     }
@@ -110,6 +111,59 @@
 }
 
 @media (max-width: 480px) {
+    .project-image-viewer {
+        padding: 64px 56px 24px;
+    }
+
+    .project-video-viewer {
+        padding: 56px 12px 20px;
+    }
+
+    .project-video-viewer-player .project-video-player-video {
+        max-height: calc(100vh - 220px);
+        max-height: calc(100dvh - 220px);
+    }
+
+    .project-video-controls {
+        gap: 4px;
+        padding: 6px;
+    }
+
+    .project-video-control {
+        width: 30px;
+    }
+
+    .project-video-time {
+        font-size: 10px;
+    }
+
+    .project-video-viewer-close {
+        top: 10px;
+        right: 10px;
+        width: 40px;
+        height: 40px;
+    }
+
+    .project-media-expand {
+        top: 8px;
+        right: 8px;
+        width: 34px;
+        height: 34px;
+    }
+
+    .project-image-viewer-previous {
+        left: 8px;
+    }
+
+    .project-image-viewer-next {
+        right: 8px;
+    }
+
+    .project-image-viewer-close {
+        top: 10px;
+        right: 10px;
+    }
+
     .stats-grid {
         grid-template-columns: 1fr;
     }
@@ -125,6 +179,15 @@
     .inner-wrap {
         padding-left: 16px;
         padding-right: 16px;
+    }
+
+    .application-step,
+    .application-intro {
+        padding: 16px;
+    }
+
+    .application-criteria-options {
+        grid-template-columns: 1fr;
     }
 
     .stats-wrap,
