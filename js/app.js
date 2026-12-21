@@ -67,7 +67,7 @@ document.querySelectorAll("[data-goto]").forEach(button => {
     });
 });
 
-const contactTabs = Array.from(document.querySelectorAll(".contact-tab"));
+const contactTabs = Array.from(document.querySelectorAll(".contact-tab:not(:disabled)"));
 contactTabs.forEach((tab, index) => {
     tab.addEventListener("click", () => activateContactTab(tab));
     tab.addEventListener("keydown", event => {

@@ -976,6 +976,13 @@
     outline: none;
 }
 
+.contact-tab:disabled,
+.contact-tab:disabled:hover {
+    color: var(--text-muted);
+    cursor: not-allowed;
+    opacity: 0.65;
+}
+
 .contact-tab.active {
     color: var(--text);
     border-bottom-color: var(--accent);
