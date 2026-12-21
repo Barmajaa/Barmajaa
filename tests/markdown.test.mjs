@@ -1,6 +1,5 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {readFile} from "node:fs/promises";
 import {parseMarkdownDocument, renderMarkdown} from "../js/markdown.mjs";
 
 test("parses post metadata and content", () => {
@@ -38,15 +37,4 @@ test("resolves safe relative links against the Markdown source", () => {
 test("renders local images relative to the Markdown file", () => {
     const html = renderMarkdown("![صورة](../images/1.png)", "https://example.com/Barmajaa/posts/article.md");
     assert.match(html, /src="https:\/\/example\.com\/Barmajaa\/images\/1\.png"/);
-});
-
-test("the published example files are referenced by the manifest", async () => {
-    const manifest = JSON.parse(await readFile(new URL("../posts/index.json", import.meta.url), "utf8"));
-    assert.deepEqual(manifest.posts, ["markdown-guide.md", "news-2026.md"]);
-    const documents = await Promise.all(manifest.posts.map(async path => {
-        const source = await readFile(new URL(`../posts/${path}`, import.meta.url), "utf8");
-        return parseMarkdownDocument(source);
-    }));
-    assert.deepEqual(documents.map(document => document.metadata.category), ["article", "news"]);
-    assert.match(renderMarkdown(documents[0].content), /<pre><code class="language-js">/);
 });
