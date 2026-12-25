@@ -152,8 +152,8 @@ export const data = {
             media: [
                 // {type: "video", src: "videos/1.mp4", poster: "images/1.png", alt: "عرض للمشروع"},
                 // {type: "image", src: "images/2.png", alt: "لقطة من المشروع"}
-            ]
-            // githubLink: "https://github.com/Barmajaa/MunazzimMeemAlef",
+            ],
+            githubLink: "https://github.com/Barmajaa/MunazzimMeemAlef"
             // websiteLink: ""
         }
     ],
