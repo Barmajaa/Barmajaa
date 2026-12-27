@@ -206,6 +206,8 @@ export const data = {
                 status: "مرشح إصدار قيد التجهيز، وليس إصدارًا منشورًا.",
                 distribution: "أُعدّت حزم Windows MSI وLinux x64 DEB وفُحصت، لكنها لم تُنشر بعد. التثبيت والتشغيل التفاعلي على Linux ما زالا بحاجة إلى تحقق."
             },
+            downloads: [],
+            releasesLink: "https://github.com/Barmajaa/MunazzimMeemAlef/releases",
             tags: ["Kotlin", "Kotlin Multiplatform", "Compose Multiplatform", "Material 3", "SQLDelight", "SQLite"],
             media: [
                 // {type: "video", src: "videos/1.mp4", poster: "images/1.png", alt: "عرض للمشروع"},
