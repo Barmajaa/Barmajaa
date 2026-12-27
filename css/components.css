@@ -15,6 +15,9 @@
 
 .pixel-btn {
     display: inline-block;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-user-select: none;
+    user-select: none;
     background: var(--bg3);
     border: 2px solid var(--accent);
     border-radius: var(--card-radius);
