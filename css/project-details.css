@@ -91,7 +91,7 @@
     gap: clamp(28px, 5vw, 64px);
     min-height: 390px;
     padding: clamp(28px, 6vw, 68px);
-    overflow: hidden;
+    overflow: visible;
     background: radial-gradient(ellipse at 82% 18%, var(--accent-dim), transparent 42%),
         linear-gradient(135deg, var(--bg2), var(--bg));
 }
@@ -112,6 +112,11 @@
     position: relative;
     z-index: 1;
     min-width: 0;
+}
+
+.project-detail-hero-copy:hover,
+.project-detail-hero-copy:focus-within {
+    z-index: 2;
 }
 
 .project-detail-eyebrow,
@@ -154,17 +159,59 @@
 }
 
 .project-detail-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
     padding: 4px 10px;
     border: 1px solid var(--border);
-    background: rgba(255, 255, 255, 0.035);
-    color: var(--text-muted);
+    background: var(--bg3);
+    color: var(--text);
     font-size: 11px;
+    font-weight: 600;
 }
 
-.project-detail-badge-accent {
+.project-detail-badge::before {
+    width: 6px;
+    height: 6px;
+    background: var(--accent-light);
+    box-shadow: 2px 2px 0 var(--accent-dim);
+    content: "";
+}
+
+.project-detail-badge-category {
+    border-color: var(--border);
+    background: var(--bg2);
+}
+
+.project-detail-badge-desktop {
     border-color: var(--accent);
     background: var(--accent-dim);
     color: var(--accent-light);
+    font-weight: 700;
+}
+
+.project-detail-badge-desktop::before {
+    display: none;
+}
+
+.project-detail-badge-status-spark::before,
+.project-detail-badge-status-launch::before,
+.project-detail-badge-status-scale::before {
+    box-shadow: none;
+}
+
+.project-detail-badge-status-spark::before,
+.project-detail-badge-status-scale::before {
+    border-radius: 0;
+}
+
+.project-detail-badge-status-launch::before {
+    border-radius: 0;
+}
+
+.project-detail-badge-status-spark::before,
+.project-detail-badge-status-scale::before {
+    transform: rotate(45deg);
 }
 
 .project-detail-summary {
@@ -181,11 +228,33 @@
     list-style: none;
 }
 
-.project-detail-hero-tags li {
+.project-detail-hero-tags li:not(.project-detail-tech-tag) {
     padding: 4px 9px;
     border: 1px solid var(--border);
     color: var(--text);
     font-size: 11px;
+}
+
+.project-detail-hero-tags .project-detail-tech-tag .project-detail-tech-button,
+.project-detail-tech-tags .project-detail-tech-tag .project-detail-tech-button {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 13px;
+    border-color: var(--border);
+    background: var(--bg2);
+    color: var(--text);
+    font-size: 12px;
+    transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.project-detail-tech-tag .technology-tag {
+    color: inherit;
+    transition: color 0.2s ease;
+}
+
+.project-detail-tech-tag .technology-tag:focus-visible {
+    outline: 2px solid var(--accent-light);
+    outline-offset: 3px;
 }
 
 .project-detail-hero-tags .project-detail-more-tags {
@@ -260,7 +329,7 @@
 .project-detail-hero-visual figure {
     display: flex;
     flex-direction: column;
-    aspect-ratio: 16 / 10;
+    aspect-ratio: 16 / 9;
     overflow: hidden;
 }
 
@@ -324,6 +393,7 @@
 }
 
 .project-detail-meta {
+    display: grid;
     grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
     gap: 0;
     margin: 0;
@@ -351,6 +421,10 @@
 
 .project-detail-meta dd {
     font-size: 14px;
+}
+
+.project-detail-meta-year dd {
+    text-align: right;
 }
 
 .project-detail-section {
@@ -487,18 +561,21 @@
     background: var(--bg2);
     color: var(--text);
     font-size: 12px;
-    transition: border-color 0.2s ease, color 0.2s ease;
 }
 
-.project-detail-tags .tag:hover {
-    border-color: var(--accent);
-    color: var(--accent-light);
-}
-
-.project-detail-tech-tags .tag {
+.project-detail-hero-tags .project-detail-tech-button:hover,
+.project-detail-hero-tags .project-detail-tech-button:focus-visible,
+.project-detail-tags .project-detail-tech-button:hover,
+.project-detail-tags .project-detail-tech-button:focus-visible {
     border-color: var(--accent);
     background: var(--accent-dim);
     color: var(--accent-light);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+    transform: translateY(-2px);
+}
+
+.project-detail-tech-tags .project-detail-tech-tag {
+    list-style: none;
 }
 
 .project-detail-tech {
