@@ -41,6 +41,7 @@ export function renderProjects() {
             <p>${project.desc}</p>
             <div class="tag-list">${project.tags.map(tag => `<span class="tag">${tag}</span>`).join("")}</div>
             <div class="project-links">
+                <a class="pixel-btn small-btn" href="project-details.html?id=${encodeURIComponent(project.id)}">تفاصيل المشروع</a>
                 ${project.githubLink ? `<a class="pixel-btn small-btn" href="${project.githubLink}" target="_blank" rel="noopener noreferrer">مستودع GitHub</a>` : `<span class="pixel-btn small-btn project-link-disabled" aria-disabled="true">مستودع GitHub</span>`}
                 ${project.websiteLink ? `<a class="pixel-btn small-btn" href="${project.websiteLink}" target="_blank" rel="noopener noreferrer">الموقع الإلكتروني</a>` : `<span class="pixel-btn small-btn project-link-disabled" aria-disabled="true">الموقع الإلكتروني</span>`}
             </div>
@@ -65,8 +66,8 @@ function renderProjectMedia(project) {
     if (!media.length) return "";
 
     return `
-        <div class="project-media-carousel" data-project-carousel dir="rtl" role="region" aria-label="معاينة وسائط ${escapeHtml(project.title)}">
-            <div class="project-media-slides">
+        <div class="project-media-carousel project-preview-frame" data-project-carousel dir="rtl" role="region" aria-label="معاينة وسائط ${escapeHtml(project.title)}">
+            <div class="project-media-slides project-preview-stage">
                 ${media.map((item, index) => `
                     <div class="project-media-slide${index === 0 ? ' active' : ''}" data-media-slide ${index === 0 ? '' : 'hidden'}>
                         ${item.type === "video" ? `
@@ -82,9 +83,9 @@ function renderProjectMedia(project) {
                             </div>
                             <button class="project-media-expand" type="button" data-video-expand aria-label="تكبير معاينة الفيديو">${projectMediaIcon("expand")}</button>
                         ` : `
-                            <img src="${escapeHtml(item.src)}" alt="${escapeHtml(item.alt || project.title)}" loading="lazy" decoding="async" data-project-image role="button" tabindex="0" aria-label="فتح الصورة المكبرة: ${escapeHtml(item.alt || project.title)}"/>
+                            <img class="project-preview-image" src="${escapeHtml(item.src)}" alt="${escapeHtml(item.alt || project.title)}" loading="lazy" decoding="async" data-project-image role="button" tabindex="0" aria-label="فتح الصورة المكبرة: ${escapeHtml(item.alt || project.title)}"/>
                         `}
-                        ${item.caption ? `<span class="project-media-caption">${escapeHtml(item.caption)}</span>` : ''}
+                        ${item.type === "video" && item.caption ? `<span class="project-media-caption">${escapeHtml(item.caption)}</span>` : ''}
                     </div>
                 `).join("")}
             </div>

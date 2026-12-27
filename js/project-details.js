@@ -1,0 +1,207 @@
+import {data} from './data.js';
+import {applyTheme, restoreThemeFromStorage} from './theme.js';
+
+export function findProjectById(projectId) {
+    return [...data.projects, ...data.contributedProjects].find(project => project.id === projectId) || null;
+}
+
+function escapeHtml(value) {
+    return String(value).replace(/[&<>"']/g, character => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[character]);
+}
+
+function formatEasternNumber(value) {
+    return String(value).replace(/\d/g, digit => "٠١٢٣٤٥٦٧٨٩"[digit]);
+}
+
+function getMediaSource(source) {
+    if (typeof source !== "string" || /^(?:[a-z][a-z\d+.-]*:|\/\/)/i.test(source) && !/^https?:\/\//i.test(source)) return "";
+    return source;
+}
+
+function getExternalUrl(value) {
+    if (typeof value !== "string") return "";
+    try {
+        const url = new URL(value);
+        return ["http:", "https:"].includes(url.protocol) ? url.href : "";
+    } catch {
+        return "";
+    }
+}
+
+export function renderProjectDetails(project) {
+    if (!project || typeof project !== "object") return "";
+
+    const metadata = [
+        project.year && {label: "سنة المشروع", value: formatEasternNumber(project.year)},
+        project.category && {label: "المنصة", value: project.category},
+        {label: "الحالة", value: project.comingSoon ? "قيد التطوير" : "مكتمل"},
+        project.releaseInfo?.version && {label: "نسخة مرشحة", value: project.releaseInfo.version}
+    ].filter(Boolean);
+    const media = Array.isArray(project.media) ? project.media.filter(item => item && ["image", "video"].includes(item.type) && getMediaSource(item.src)) : [];
+    const heroMedia = media[0] || null;
+    const heroMediaLabel = heroMedia?.label || (heroMedia?.type === "video" ? heroMedia.caption || "عرض مرئي للمشروع" : heroMedia ? "واجهة المشروع" : "معاينة المشروع");
+    const galleryMedia = heroMedia ? media.slice(1) : [];
+    const features = Array.isArray(project.features) ? project.features.filter(item => typeof item === "string" || item && typeof item === "object") : [];
+    const planningMethods = Array.isArray(project.planningMethods) ? project.planningMethods : [];
+    const technicalDetails = Array.isArray(project.technicalDetails)
+        ? project.technicalDetails.filter(item => item && typeof item === "object" && item.label && item.value)
+        : [];
+    const technologies = Array.isArray(project.tags) ? project.tags.filter(tag => typeof tag === "string" && tag.trim()) : [];
+    const links = [
+        {label: "مستودع GitHub", actionLabel: "استكشف المشروع على GitHub", href: getExternalUrl(project.githubLink)},
+        {label: "الموقع الإلكتروني", href: getExternalUrl(project.websiteLink)}
+    ].filter(link => link.href);
+    const renderMedia = (item, isHero = false) => {
+        const source = escapeHtml(getMediaSource(item.src));
+        const alt = escapeHtml(item.alt || project.title || "وسائط المشروع");
+        const caption = item.type === "video" && item.caption && !isHero ? `<figcaption>${escapeHtml(item.caption)}</figcaption>` : "";
+        const content = item.type === "video"
+            ? `<video controls preload="metadata"${item.poster ? ` poster="${escapeHtml(getMediaSource(item.poster))}"` : ""} aria-label="${alt}"><source src="${source}"/>متصفحك لا يدعم تشغيل الفيديو.</video>`
+            : `<img${isHero ? ' class="project-preview-image"' : ""} src="${source}" alt="${alt}" loading="${isHero ? "eager" : "lazy"}" decoding="async"${isHero ? " fetchpriority=\"high\"" : ""}/>`;
+        return `<figure${isHero ? ' class="project-preview-stage"' : ""}>${content}${caption}</figure>`;
+    };
+
+    return `
+        <article class="pixel-card project-detail-card" aria-labelledby="projectDetailTitle">
+            <header class="project-detail-hero">
+                <div class="project-detail-hero-copy">
+                    <p class="project-detail-eyebrow"><span>ملف المشروع</span><span>نظرة شاملة</span></p>
+                    <h1 id="projectDetailTitle">${escapeHtml(project.title || "مشروع")}</h1>
+                    <div class="project-detail-hero-badges">
+                        ${project.category ? `<span class="project-detail-badge">${escapeHtml(project.category)}</span>` : ""}
+                        <span class="project-detail-badge${project.comingSoon ? " project-detail-badge-accent" : ""}">${project.comingSoon ? "قيد التطوير" : "مكتمل"}</span>
+                    </div>
+                    ${project.desc ? `<p class="project-detail-summary">${escapeHtml(project.desc)}</p>` : ""}
+                    ${technologies.length ? `
+                        <ul class="project-detail-hero-tags" aria-label="التقنيات الرئيسية">
+                            ${technologies.slice(0, 3).map(tag => `<li>${escapeHtml(tag)}</li>`).join("")}
+                            ${technologies.length > 3 ? `<li class="project-detail-more-tags">+${formatEasternNumber(technologies.length - 3)}</li>` : ""}
+                        </ul>
+                    ` : ""}
+                    ${links.length || features.length ? `
+                        <div class="project-detail-hero-actions">
+                            ${links.map((link, index) => `<a class="pixel-btn small-btn${index === 0 ? " project-detail-primary-link" : ""}" href="${escapeHtml(link.href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(link.actionLabel || link.label)}</a>`).join("")}
+                            ${features.length ? '<a class="project-detail-explore" href="#projectFeaturesTitle">اكتشف المميزات <span aria-hidden="true">↓</span></a>' : ""}
+                        </div>
+                    ` : ""}
+                </div>
+                <div class="project-detail-hero-visual project-preview-frame">
+                    ${heroMedia ? renderMedia(heroMedia, true) : '<div class="project-detail-hero-placeholder" aria-hidden="true"><span>&lt;/&gt;</span></div>'}
+                    <span class="project-detail-visual-label">${escapeHtml(heroMediaLabel)}</span>
+                </div>
+            </header>
+            <dl class="project-detail-meta">
+                ${metadata.map(item => `<div><dt>${item.label}</dt><dd>${escapeHtml(item.value)}</dd></div>`).join("")}
+            </dl>
+            <section class="project-detail-section" aria-labelledby="projectDescriptionTitle">
+                <p class="project-detail-section-kicker">01 <span>عن الفكرة</span></p>
+                <h2 id="projectDescriptionTitle">مساحة واحدة لتنظيم الصورة كاملة</h2>
+                <p>${escapeHtml(project.longDescription || project.desc || "لا تتوفر نبذة عن هذا المشروع حاليًا.")}</p>
+            </section>
+            ${features.length ? `
+                <section class="project-detail-section" aria-labelledby="projectFeaturesTitle">
+                    <p class="project-detail-section-kicker">02 <span>الإمكانات</span></p>
+                    <div class="project-detail-section-heading">
+                        <h2 id="projectFeaturesTitle">أدوات تساعدك على التقدّم</h2>
+                        <span class="project-detail-count">${formatEasternNumber(features.length)} ميزات</span>
+                    </div>
+                    <div class="project-feature-grid">
+                        ${features.map(feature => {
+                            const title = typeof feature === "string" ? feature : feature.title || feature.name || "ميزة";
+                            const description = typeof feature === "object" ? feature.description : "";
+                            return `<article class="project-feature"><h3>${escapeHtml(title)}</h3>${description ? `<p>${escapeHtml(description)}</p>` : ""}</article>`;
+                        }).join("")}
+                    </div>
+                </section>
+            ` : ''}
+            ${planningMethods.length ? `
+                <section class="project-detail-section" aria-labelledby="projectPlanningTitle">
+                    <p class="project-detail-section-kicker">03 <span>طرق العمل</span></p>
+                    <h2 id="projectPlanningTitle">اختر أسلوب التخطيط المناسب</h2>
+                    <p class="project-detail-section-intro">مجموعة من الأساليب المعروفة لتنظيم الأولويات والمهام، بحسب طبيعة العمل.</p>
+                    <ul class="tag-list project-detail-tags">${planningMethods.map(method => `<li class="tag">${escapeHtml(method)}</li>`).join("")}</ul>
+                </section>
+            ` : ''}
+            ${technologies.length ? `
+                <section class="project-detail-section" aria-labelledby="projectTechnologiesTitle">
+                    <p class="project-detail-section-kicker">04 <span>التقنيات</span></p>
+                    <h2 id="projectTechnologiesTitle">مبني بأدوات حديثة</h2>
+                    <ul class="tag-list project-detail-tags project-detail-tech-tags">${technologies.map(tag => `<li class="tag">${escapeHtml(tag)}</li>`).join("")}</ul>
+                </section>
+            ` : ''}
+            ${technicalDetails.length ? `
+                <section class="project-detail-section" aria-labelledby="projectTechnicalDetailsTitle">
+                    <p class="project-detail-section-kicker">05 <span>البنية</span></p>
+                    <h2 id="projectTechnicalDetailsTitle">تفاصيل تقنية</h2>
+                    <dl class="project-detail-tech">
+                        ${technicalDetails.map(item => `<div><dt>${escapeHtml(item.label)}</dt><dd>${escapeHtml(item.value)}</dd></div>`).join("")}
+                    </dl>
+                </section>
+            ` : ''}
+            ${project.targetAudience || project.privacy ? `
+                <div class="project-detail-insights">
+                    ${project.targetAudience ? `
+                        <section class="project-detail-insight" aria-labelledby="projectAudienceTitle">
+                            <span class="project-detail-insight-mark" aria-hidden="true">01</span>
+                            <h2 id="projectAudienceTitle">لمن صُمم؟</h2>
+                            <p>${escapeHtml(project.targetAudience)}</p>
+                        </section>
+                    ` : ""}
+                    ${project.privacy ? `
+                        <section class="project-detail-insight project-detail-privacy" aria-labelledby="projectPrivacyTitle">
+                            <span class="project-detail-insight-mark" aria-hidden="true">02</span>
+                            <h2 id="projectPrivacyTitle">بياناتك تبقى محلية</h2>
+                            <p>${escapeHtml(project.privacy)}</p>
+                        </section>
+                    ` : ""}
+                </div>
+            ` : ""}
+            ${project.releaseInfo && (project.releaseInfo.status || project.releaseInfo.distribution) ? `
+                <section class="project-detail-section project-detail-release" aria-labelledby="projectReleaseTitle">
+                    <p class="project-detail-section-kicker">06 <span>التوفر</span></p>
+                    <h2 id="projectReleaseTitle">الإصدار والتوفر</h2>
+                    ${project.releaseInfo.version ? `<span class="project-detail-release-version">الإصدار ${escapeHtml(project.releaseInfo.version)}</span>` : ""}
+                    ${project.releaseInfo.status ? `<p>${escapeHtml(project.releaseInfo.status)}</p>` : ""}
+                    ${project.releaseInfo.distribution ? `<p>${escapeHtml(project.releaseInfo.distribution)}</p>` : ""}
+                </section>
+            ` : ''}
+            ${galleryMedia.length ? `
+                <section class="project-detail-section" aria-labelledby="projectMediaTitle">
+                    <p class="project-detail-section-kicker">07 <span>من داخل التطبيق</span></p>
+                    <h2 id="projectMediaTitle">لقطات ووسائط إضافية</h2>
+                    <div class="project-detail-media">
+                        ${galleryMedia.map(item => renderMedia(item)).join("")}
+                    </div>
+                </section>
+            ` : ''}
+        </article>
+    `;
+}
+
+if (typeof document !== "undefined") {
+    restoreThemeFromStorage();
+    document.querySelectorAll(".theme-swatch").forEach(swatch => {
+        swatch.addEventListener("click", () => applyTheme(swatch.dataset.color, swatch.dataset.light, swatch.dataset.dim, swatch));
+    });
+
+    const project = findProjectById(new URLSearchParams(window.location.search).get("id"));
+    const details = document.getElementById("projectDetails");
+    const notFound = document.getElementById("projectNotFound");
+    const loadingStatus = document.getElementById("projectDetailsStatus");
+
+    if (project) {
+        details.innerHTML = renderProjectDetails(project);
+        details.hidden = false;
+        document.title = `${project.title} | برمجة`;
+        document.querySelector('meta[name="description"]')?.setAttribute("content", project.desc || "تفاصيل أحد مشاريع فريق برمجة.");
+    } else {
+        notFound.hidden = false;
+    }
+    loadingStatus.hidden = true;
+}

@@ -261,18 +261,30 @@
     transform: none;
 }
 
+.project-preview-frame {
+    border-radius: var(--card-radius);
+    background: transparent;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.2);
+}
+
+.project-preview-stage {
+    overflow: hidden;
+    background: transparent;
+}
+
+.project-preview-image {
+    object-fit: contain;
+}
+
 .project-media-carousel {
     position: relative;
     overflow: hidden;
-    margin-bottom: 20px;
-    border: 1px solid var(--border);
-    border-radius: var(--card-radius);
-    background: #080808;
+    margin-bottom: 0;
 }
 
 .project-media-slides {
     position: relative;
-    aspect-ratio: 16 / 9;
+    aspect-ratio: 16 / 10;
     touch-action: pan-y;
     user-select: none;
 }
