@@ -219,3 +219,33 @@
         width: 100%;
     }
 }
+
+@media (max-width: 1024px), (hover: none), (pointer: coarse) {
+    .skill-preview {
+        display: none !important;
+    }
+}
+
+@media (hover: none), (pointer: coarse) {
+    .pixel-btn:hover,
+    .pixel-btn:active {
+        background: var(--bg3);
+        box-shadow: 3px 3px 0 var(--accent);
+        transform: none;
+    }
+
+    .nav-btn:hover:not(.active),
+    .nav-btn:active:not(.active) {
+        background: transparent;
+        border-color: transparent;
+        color: var(--text-muted);
+    }
+
+    .project-details-back-link:hover,
+    .project-details-back-link:active {
+        background: var(--bg2);
+        box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.18);
+        color: var(--text-muted);
+        transform: none;
+    }
+}

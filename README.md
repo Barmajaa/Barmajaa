@@ -16,7 +16,13 @@
 
 المشروع موقع ثابت ولا يحتاج إلى عملية بناء. من مجلد المشروع، شغّل خادماً محلياً:
 
-```bash
+```powershell
+node --env-file=.env scripts\audience-server.mjs
+```
+
+شغّل خادم الموقع في نافذة أخرى:
+
+```powershell
 python -m http.server 8000
 ```
 
@@ -34,6 +40,12 @@ python -m http.server 8000
 ## الموقع المنشور
 
 [barmajaa.github.io/Barmajaa](https://barmajaa.github.io/Barmajaa/)
+
+## تحديث أعداد الجمهور
+
+على localhost، يجلب خادم `scripts/audience-server.mjs` الأعداد مباشرة من المنصات كلما طلبها الموقع، ويعيد الموقع الطلب كل 30 ثانية. يتطلب ذلك وجود `TELEGRAM_BOT_TOKEN` و`YOUTUBE_API_KEY` في `.env`؛ يبقى الخادم مربوطًا بجهازك ولا تُرسل المفاتيح إلى المتصفح. إذا تعذّر الخادم أو رفضت منصة الطلب، تظهر رسالة «تعذر تحديث العدد».
+
+GitHub Pages يستضيف ملفات ثابتة فقط، لذلك لن تتوفر الأعداد للزوار بعد النشر ما لم يُضبط API عام منفصل في `js/audience-config.js`. لا تضع مفاتيح المنصات في ذلك الملف أو في أي ملف منشور.
 
 ## إضافة منشور
 
