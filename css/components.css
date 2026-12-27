@@ -1373,6 +1373,16 @@
     margin-bottom: 2px;
 }
 
+.contact-audience {
+    display: inline-flex;
+    margin-top: 5px;
+    padding: 3px 8px;
+    border-radius: var(--card-radius);
+    background: var(--accent-dim);
+    color: var(--accent-light);
+    font-size: 12px;
+}
+
 .contact-val a {
     position: relative;
     display: inline-block;
