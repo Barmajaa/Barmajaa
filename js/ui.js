@@ -39,7 +39,7 @@ export function renderProjects() {
             </div>
             ${renderProjectMedia(project)}
             <p>${project.desc}</p>
-            <div class="tag-list">${project.tags.map(tag => `<span class="tag">${tag}</span>`).join("")}</div>
+            <div class="tag-list">${project.tags.map(tag => `<button type="button" class="tag technology-tag" data-technology="${escapeHtml(tag)}" aria-haspopup="dialog">${escapeHtml(tag)}</button>`).join("")}</div>
             <div class="project-links">
                 <a class="pixel-btn small-btn" href="project-details.html?id=${encodeURIComponent(project.id)}">تفاصيل المشروع</a>
                 ${project.githubLink ? `<a class="pixel-btn small-btn" href="${project.githubLink}" target="_blank" rel="noopener noreferrer">مستودع GitHub</a>` : `<span class="pixel-btn small-btn project-link-disabled" aria-disabled="true">مستودع GitHub</span>`}
@@ -47,6 +47,9 @@ export function renderProjects() {
             </div>
         </div>
     `).join("");
+        container.querySelectorAll(".technology-tag").forEach(button => {
+            button.addEventListener("click", () => openSkill(button.dataset.technology, button));
+        });
         initializeProjectMedia(container);
     });
 }

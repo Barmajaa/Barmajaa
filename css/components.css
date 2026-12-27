@@ -819,6 +819,36 @@
     background: rgba(255, 255, 255, 0.03);
 }
 
+.technology-tag {
+    background: transparent;
+    border: 0;
+    color: inherit;
+    cursor: pointer;
+    font: inherit;
+    padding: 0;
+}
+
+.tag.technology-tag {
+    padding: 3px 12px;
+    border: 1px solid var(--accent);
+    border-radius: var(--card-radius);
+    background: rgba(255, 255, 255, 0.03);
+    color: var(--accent-light);
+    font-size: 11px;
+}
+
+.technology-tag:hover,
+.technology-tag:focus-visible {
+    color: var(--text);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.technology-tag:focus-visible {
+    outline: 2px solid var(--accent-light);
+    outline-offset: 3px;
+}
+
 .team-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));

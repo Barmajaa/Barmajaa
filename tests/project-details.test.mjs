@@ -6,6 +6,7 @@ import {findProjectById, renderProjectDetails} from "../js/project-details.js";
 
 const detailsPage = await readFile(new URL("../project-details.html", import.meta.url), "utf8");
 const ui = await readFile(new URL("../js/ui.js", import.meta.url), "utf8");
+const projectDetailsScript = await readFile(new URL("../js/project-details.js", import.meta.url), "utf8");
 const componentStyles = await readFile(new URL("../css/components.css", import.meta.url), "utf8");
 const detailStyles = await readFile(new URL("../css/project-details.css", import.meta.url), "utf8");
 
@@ -39,6 +40,16 @@ test("project details page renders all available project information", () => {
     assert.ok(details.includes(project.media[0].src));
     assert.ok(details.includes(project.githubLink));
     assert.equal(details.match(new RegExp(project.media[0].src, "g"))?.length, 1);
+});
+
+test("project technology tags open the shared skill details dialog", () => {
+    const project = data.projects[0];
+    const details = renderProjectDetails(project);
+
+    assert.ok(project.tags.every(tag => details.includes(`data-technology="${tag}"`)));
+    assert.match(detailsPage, /id="skillModal"/);
+    assert.match(ui, /container\.querySelectorAll\("\.technology-tag"\)[\s\S]*?openSkill\(button\.dataset\.technology, button\)/);
+    assert.match(projectDetailsScript, /details\.querySelectorAll\("\.technology-tag"\)[\s\S]*?openSkill\(button\.dataset\.technology, button\)/);
 });
 
 test("MMA preview uses a clear media name and has no excess space below the card image", () => {
