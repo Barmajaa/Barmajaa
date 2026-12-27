@@ -228,7 +228,7 @@ export const data = {
             icon: "◆",
             label: "جيتهب",
             value: "https://github.com/Barmajaa",
-            audience: {count: 4, label: "متابع"}
+            audience: {id: "github", label: "متابع"}
         },
         {
             icon: "▲",
@@ -237,12 +237,12 @@ export const data = {
                 {
                     label: "القناة",
                     value: "https://t.me/Barmajaa",
-                    audience: {count: 4378, label: "مشترك"}
+                    audience: {id: "telegramChannel", label: "مشترك"}
                 },
                 {
                     label: "المجموعة",
                     value: "https://t.me/HadeethBarmajaa",
-                    audience: {count: 347, label: "عضو"}
+                    audience: {id: "telegramGroup", label: "عضو"}
                 },
                 {
                     label: "خاص",
@@ -254,7 +254,7 @@ export const data = {
             icon: "▰",
             label: "يوتيوب",
             value: "https://www.youtube.com/@Barmajaa",
-            audience: {count: 58, label: "مشترك"}
+            audience: {id: "youtube", label: "مشترك"}
         }
     ]
 };

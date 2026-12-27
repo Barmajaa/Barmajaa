@@ -860,7 +860,7 @@ export function renderContacts() {
     const container = document.getElementById("contactLinks");
     if (!container) return;
     const renderAudience = audience => audience
-        ? `<div class="contact-audience">${toEasternNumber(audience.count.toLocaleString("en-US")).replace(/,/g, "٬")} ${audience.label}</div>`
+        ? `<div class="contact-audience" data-audience-count="${audience.id}" data-audience-label="${audience.label}" role="status" aria-live="polite">جارٍ تحميل العدد...</div>`
         : "";
     container.innerHTML = data.contacts.map((contact, index) => {
         if (Array.isArray(contact.items)) {
