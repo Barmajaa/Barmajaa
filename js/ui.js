@@ -155,13 +155,13 @@ function ensureProjectImageViewer() {
     projectImageViewer.tabIndex = -1;
     projectImageViewer.innerHTML = `
         <button class="project-image-viewer-control project-image-viewer-close" type="button" data-image-viewer-close aria-label="إغلاق الصورة">${projectMediaIcon("close")}</button>
-        <button class="project-image-viewer-control project-image-viewer-previous" type="button" data-image-viewer-previous aria-label="الصورة التالية"><span aria-hidden="true">${projectMediaIcon("chevron-right")}</span></button>
+        <button class="project-image-viewer-control project-image-viewer-previous" type="button" data-image-viewer-previous aria-label="الصورة التالية"><span aria-hidden="true">${projectMediaIcon("chevron-left")}</span></button>
         <div class="project-image-viewer-content">
             <img class="project-image-viewer-image" data-image-viewer-image alt=""/>
             <p class="project-image-viewer-caption" data-image-viewer-caption hidden></p>
             <span class="project-image-viewer-count" data-image-viewer-count aria-live="polite"></span>
         </div>
-        <button class="project-image-viewer-control project-image-viewer-next" type="button" data-image-viewer-next aria-label="الصورة السابقة"><span aria-hidden="true">${projectMediaIcon("chevron-left")}</span></button>
+        <button class="project-image-viewer-control project-image-viewer-next" type="button" data-image-viewer-next aria-label="الصورة السابقة"><span aria-hidden="true">${projectMediaIcon("chevron-right")}</span></button>
     `;
     document.body.appendChild(projectImageViewer);
 
