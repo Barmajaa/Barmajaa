@@ -18,6 +18,10 @@
     position: sticky;
     top: 0;
     z-index: 100;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
     background: var(--bg2);
     border-bottom: 1px solid var(--border);
     display: flex;
@@ -185,7 +189,7 @@
 }
 
 .section-label {
-    font-size: 11px;
+    font-size: 14px;
     color: var(--accent);
     margin-bottom: 12px;
     letter-spacing: 2px;

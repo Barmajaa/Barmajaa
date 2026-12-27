@@ -15,6 +15,9 @@
 
 .pixel-btn {
     display: inline-block;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-user-select: none;
+    user-select: none;
     background: var(--bg3);
     border: 2px solid var(--accent);
     border-radius: var(--card-radius);
@@ -1665,6 +1668,10 @@
     padding: 0;
 }
 
+.contact-group-item .contact-val a::after {
+    bottom: -4px;
+}
+
 .contact-icon {
     font-size: 20px;
     color: var(--accent);
@@ -1705,7 +1712,7 @@
     bottom: 0;
     left: 50%;
     width: 0;
-    height: 2px;
+    height: 4px;
     background: var(--accent);
     transition: width 0.15s ease;
     transform: translateX(-50%);
