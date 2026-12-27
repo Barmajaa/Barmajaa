@@ -428,6 +428,10 @@
     white-space: nowrap;
 }
 
+.project-detail-hero-tags .technology-tag {
+    color: var(--text-muted);
+}
+
 .project-feature-grid {
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 235px), 1fr));
     gap: 14px;
@@ -604,6 +608,7 @@
 }
 
 .project-detail-hero a:focus-visible,
+.project-detail-hero .technology-tag:focus-visible,
 .project-detail-tags .tag:focus-visible {
     outline: 2px solid var(--accent-light);
     outline-offset: 4px;

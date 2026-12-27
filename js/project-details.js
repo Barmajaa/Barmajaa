@@ -1,5 +1,6 @@
 import {data} from './data.js';
 import {applyTheme, restoreThemeFromStorage} from './theme.js';
+import {closeSkill, openSkill} from './ui.js';
 
 export function findProjectById(projectId) {
     return [...data.projects, ...data.contributedProjects].find(project => project.id === projectId) || null;
@@ -80,7 +81,7 @@ export function renderProjectDetails(project) {
                     ${project.desc ? `<p class="project-detail-summary">${escapeHtml(project.desc)}</p>` : ""}
                     ${technologies.length ? `
                         <ul class="project-detail-hero-tags" aria-label="التقنيات الرئيسية">
-                            ${technologies.slice(0, 3).map(tag => `<li>${escapeHtml(tag)}</li>`).join("")}
+                            ${technologies.slice(0, 3).map(tag => `<li><button type="button" class="technology-tag" data-technology="${escapeHtml(tag)}" aria-haspopup="dialog">${escapeHtml(tag)}</button></li>`).join("")}
                             ${technologies.length > 3 ? `<li class="project-detail-more-tags">+${formatEasternNumber(technologies.length - 3)}</li>` : ""}
                         </ul>
                     ` : ""}
@@ -132,7 +133,7 @@ export function renderProjectDetails(project) {
                 <section class="project-detail-section" aria-labelledby="projectTechnologiesTitle">
                     <p class="project-detail-section-kicker">04 <span>التقنيات</span></p>
                     <h2 id="projectTechnologiesTitle">مبني بأدوات حديثة</h2>
-                    <ul class="tag-list project-detail-tags project-detail-tech-tags">${technologies.map(tag => `<li class="tag">${escapeHtml(tag)}</li>`).join("")}</ul>
+                    <ul class="tag-list project-detail-tags project-detail-tech-tags">${technologies.map(tag => `<li class="tag"><button type="button" class="technology-tag" data-technology="${escapeHtml(tag)}" aria-haspopup="dialog">${escapeHtml(tag)}</button></li>`).join("")}</ul>
                 </section>
             ` : ''}
             ${technicalDetails.length ? `
@@ -189,6 +190,14 @@ if (typeof document !== "undefined") {
     document.querySelectorAll(".theme-swatch").forEach(swatch => {
         swatch.addEventListener("click", () => applyTheme(swatch.dataset.color, swatch.dataset.light, swatch.dataset.dim, swatch));
     });
+    const skillModal = document.getElementById("skillModal");
+    skillModal?.addEventListener("click", event => {
+        if (event.target === skillModal) closeSkill();
+    });
+    document.getElementById("skillModalClose")?.addEventListener("click", closeSkill);
+    document.addEventListener("keydown", event => {
+        if (event.key === "Escape" && skillModal?.classList.contains("active")) closeSkill();
+    });
 
     const project = findProjectById(new URLSearchParams(window.location.search).get("id"));
     const details = document.getElementById("projectDetails");
@@ -197,6 +206,9 @@ if (typeof document !== "undefined") {
 
     if (project) {
         details.innerHTML = renderProjectDetails(project);
+        details.querySelectorAll(".technology-tag").forEach(button => {
+            button.addEventListener("click", () => openSkill(button.dataset.technology, button));
+        });
         details.hidden = false;
         document.title = `${project.title} | برمجة`;
         document.querySelector('meta[name="description"]')?.setAttribute("content", project.desc || "تفاصيل أحد مشاريع فريق برمجة.");
