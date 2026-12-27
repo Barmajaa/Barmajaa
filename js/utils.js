@@ -199,7 +199,7 @@ export function getAllProjects() {
 }
 
 export function getCompletedProjects(projects = getAllProjects()) {
-    return projects.filter(project => !project.comingSoon);
+    return projects.filter(project => project.developmentStage !== "spark");
 }
 
 export function getProjectsByYear(projects = getAllProjects()) {

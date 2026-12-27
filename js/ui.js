@@ -1,5 +1,6 @@
 import {data} from './data.js';
 import {toEasternNumber, getAllTechnologies, getSkillDetails, getMemberExperience, getTotalExperience, getTopTechnologyFromCVs, getAverageTechnologiesPerMember, getProjectsByYear, getTechnologyUsage, getCategoryUsage, getCompletedProjects} from './utils.js';
+import {getProjectStatusStageKey, getProjectStatusTooltipId, renderProjectStatusContent} from './project-status.js';
 
 export function renderStats() {
     const container = document.getElementById("statsContainer");
@@ -29,23 +30,28 @@ export function renderProjects() {
         const container = document.getElementById(containerId);
         if (!container) return;
         container.innerHTML = projects.map((project, index) => `
-        <div class="pixel-card project-card${project.comingSoon ? ' project-card-coming-soon' : ' project-card-completed'}" data-delay="${index * 80}">
+        <div class="pixel-card project-card project-card-${getProjectStatusStageKey(project)}" data-delay="${index * 80}">
             <div class="proj-head">
                 <h3>${project.title}</h3>
                 <span class="proj-meta">
-                    <span class="proj-year">${toEasternNumber(project.year)}</span>
-                    ${project.comingSoon ? '<span class="proj-status">قريبًا</span>' : ''}
+                    <span class="proj-year" aria-label="سنة المشروع: ${escapeHtml(project.year)}" dir="ltr">${toEasternNumber(project.year)}</span>
+                    ${project.category ? `<span class="proj-category${project.category === 'Desktop' ? ' proj-category-desktop' : ''}">${escapeHtml(project.category)}</span>` : ''}
+                    <span class="proj-status proj-status-${getProjectStatusStageKey(project)}"${getProjectStatusTooltipId(project, "card") ? ` tabindex="0" aria-describedby="${getProjectStatusTooltipId(project, "card")}"` : ""}>${renderProjectStatusContent(project, "card")}</span>
                 </span>
             </div>
             ${renderProjectMedia(project)}
             <p>${project.desc}</p>
-            <div class="tag-list">${project.tags.map(tag => `<span class="tag">${tag}</span>`).join("")}</div>
+            <div class="tag-list">${project.tags.map(tag => `<button type="button" class="tag technology-tag" data-technology="${escapeHtml(tag)}" aria-haspopup="dialog">${escapeHtml(tag)}</button>`).join("")}</div>
             <div class="project-links">
+                <a class="pixel-btn small-btn" href="project-details.html?id=${encodeURIComponent(project.id)}">تفاصيل المشروع</a>
                 ${project.githubLink ? `<a class="pixel-btn small-btn" href="${project.githubLink}" target="_blank" rel="noopener noreferrer">مستودع GitHub</a>` : `<span class="pixel-btn small-btn project-link-disabled" aria-disabled="true">مستودع GitHub</span>`}
                 ${project.websiteLink ? `<a class="pixel-btn small-btn" href="${project.websiteLink}" target="_blank" rel="noopener noreferrer">الموقع الإلكتروني</a>` : `<span class="pixel-btn small-btn project-link-disabled" aria-disabled="true">الموقع الإلكتروني</span>`}
             </div>
         </div>
     `).join("");
+        container.querySelectorAll(".technology-tag").forEach(button => {
+            button.addEventListener("click", () => openSkill(button.dataset.technology, button));
+        });
         initializeProjectMedia(container);
     });
 }
@@ -65,8 +71,8 @@ function renderProjectMedia(project) {
     if (!media.length) return "";
 
     return `
-        <div class="project-media-carousel" data-project-carousel dir="rtl" role="region" aria-label="معاينة وسائط ${escapeHtml(project.title)}">
-            <div class="project-media-slides">
+        <div class="project-media-carousel project-preview-frame" data-project-carousel dir="rtl" role="region" aria-label="معاينة وسائط ${escapeHtml(project.title)}">
+            <div class="project-media-slides project-preview-stage">
                 ${media.map((item, index) => `
                     <div class="project-media-slide${index === 0 ? ' active' : ''}" data-media-slide ${index === 0 ? '' : 'hidden'}>
                         ${item.type === "video" ? `
@@ -82,9 +88,9 @@ function renderProjectMedia(project) {
                             </div>
                             <button class="project-media-expand" type="button" data-video-expand aria-label="تكبير معاينة الفيديو">${projectMediaIcon("expand")}</button>
                         ` : `
-                            <img src="${escapeHtml(item.src)}" alt="${escapeHtml(item.alt || project.title)}" loading="lazy" decoding="async" data-project-image role="button" tabindex="0" aria-label="فتح الصورة المكبرة: ${escapeHtml(item.alt || project.title)}"/>
+                            <img class="project-preview-image" src="${escapeHtml(item.src)}" alt="${escapeHtml(item.alt || project.title)}" loading="lazy" decoding="async" data-project-image role="button" tabindex="0" aria-label="فتح الصورة المكبرة: ${escapeHtml(item.alt || project.title)}"/>
                         `}
-                        ${item.caption ? `<span class="project-media-caption">${escapeHtml(item.caption)}</span>` : ''}
+                        ${item.type === "video" && item.caption ? `<span class="project-media-caption">${escapeHtml(item.caption)}</span>` : ''}
                     </div>
                 `).join("")}
             </div>
@@ -706,12 +712,111 @@ export function renderTeam() {
     });
 }
 
+let skillPreview = null;
+let activeSkillPreviewTrigger = null;
+let skillPreviewListenersInitialized = false;
+
+function hideSkillPreview(trigger) {
+    if (!skillPreview || (trigger && activeSkillPreviewTrigger !== trigger)) return;
+    if (activeSkillPreviewTrigger?.getAttribute("aria-describedby") === skillPreview.id) {
+        activeSkillPreviewTrigger.removeAttribute("aria-describedby");
+    }
+    skillPreview.hidden = true;
+    activeSkillPreviewTrigger = null;
+}
+
+function positionSkillPreview(trigger) {
+    const triggerRect = trigger.getBoundingClientRect();
+    const previewRect = skillPreview.getBoundingClientRect();
+    const margin = 16;
+    const left = Math.max(margin, Math.min(
+        triggerRect.left + triggerRect.width / 2 - previewRect.width / 2,
+        window.innerWidth - previewRect.width - margin
+    ));
+    const placeAbove = triggerRect.top >= previewRect.height + 24 || triggerRect.bottom + previewRect.height + 24 > window.innerHeight;
+    const top = placeAbove
+        ? Math.max(margin, triggerRect.top - previewRect.height - 12)
+        : Math.min(window.innerHeight - previewRect.height - margin, triggerRect.bottom + 12);
+    const arrowX = Math.max(12, Math.min(triggerRect.left + triggerRect.width / 2 - left, previewRect.width - 12));
+
+    skillPreview.dataset.placement = placeAbove ? "above" : "below";
+    skillPreview.style.left = `${left}px`;
+    skillPreview.style.top = `${top}px`;
+    skillPreview.style.setProperty("--skill-preview-arrow-x", `${arrowX}px`);
+}
+
+function showSkillPreview(trigger) {
+    const previewSupported = typeof window !== "undefined"
+        && (typeof window.matchMedia === "function"
+            ? window.matchMedia("(min-width: 1025px) and (hover: hover) and (pointer: fine)").matches
+            : window.innerWidth > 1024);
+    if (!previewSupported) {
+        hideSkillPreview();
+        return;
+    }
+
+    const details = getSkillDetails(trigger.dataset.technology);
+    if (!details?.description) {
+        hideSkillPreview();
+        return;
+    }
+
+    skillPreview.querySelector(".skill-preview-description").textContent = details.description;
+    if (activeSkillPreviewTrigger && activeSkillPreviewTrigger !== trigger) {
+        activeSkillPreviewTrigger.removeAttribute("aria-describedby");
+    }
+    activeSkillPreviewTrigger = trigger;
+    trigger.setAttribute("aria-describedby", skillPreview.id);
+    skillPreview.hidden = false;
+    positionSkillPreview(trigger);
+}
+
+export function initializeSkillPreviews() {
+    if (typeof document === "undefined" || skillPreviewListenersInitialized) return;
+    skillPreviewListenersInitialized = true;
+    skillPreview = document.createElement("div");
+    skillPreview.className = "skill-preview";
+    skillPreview.id = "skillPreview";
+    skillPreview.setAttribute("role", "tooltip");
+    skillPreview.hidden = true;
+    const label = document.createElement("span");
+    label.className = "skill-preview-label";
+    label.textContent = "تفاصيل التقنية";
+    const description = document.createElement("p");
+    description.className = "skill-preview-description";
+    skillPreview.append(label, description);
+    document.body.append(skillPreview);
+
+    const getTrigger = target => target instanceof Element ? target.closest("[data-technology]") : null;
+    document.addEventListener("pointerover", event => {
+        if (event.pointerType === "touch") return;
+        const trigger = getTrigger(event.target);
+        if (!trigger || trigger.contains(event.relatedTarget)) return;
+        showSkillPreview(trigger);
+    });
+    document.addEventListener("pointerout", event => {
+        const trigger = getTrigger(event.target);
+        if (!trigger || trigger.contains(event.relatedTarget)) return;
+        hideSkillPreview(trigger);
+    });
+    document.addEventListener("focusin", event => {
+        const trigger = getTrigger(event.target);
+        if (trigger) showSkillPreview(trigger);
+    });
+    document.addEventListener("focusout", event => {
+        const trigger = getTrigger(event.target);
+        if (trigger && !trigger.contains(event.relatedTarget)) hideSkillPreview(trigger);
+    });
+    window.addEventListener("resize", () => hideSkillPreview());
+    window.addEventListener("scroll", () => hideSkillPreview(), true);
+}
+
 export function renderSkills() {
     const container = document.getElementById("skillsContainer");
     if (!container) return;
     const technologies = getAllTechnologies();
     container.innerHTML = technologies.map((technology, index) => `
-        <button type="button" class="skill-card" data-delay="${index * 50}" aria-haspopup="dialog">
+        <button type="button" class="skill-card" data-technology="${escapeHtml(technology)}" data-delay="${index * 50}" aria-haspopup="dialog">
             <span class="skill-name">${escapeHtml(technology)}</span>
         </button>
     `).join("");
@@ -725,6 +830,7 @@ let skillModalTrigger = null;
 export function openSkill(technology, trigger) {
     const modal = document.getElementById("skillModal");
     if (!modal) return;
+    hideSkillPreview();
     const details = getSkillDetails(technology);
     document.getElementById("skillModalTitle").textContent = technology;
     document.getElementById("skillModalDescription").textContent = details?.description || "لا تتوفر تفاصيل لهذه المهارة حاليًا.";
@@ -753,6 +859,9 @@ export function closeSkill() {
 export function renderContacts() {
     const container = document.getElementById("contactLinks");
     if (!container) return;
+    const renderAudience = audience => audience
+        ? `<div class="contact-audience">${toEasternNumber(audience.count.toLocaleString("en-US")).replace(/,/g, "٬")} ${audience.label}</div>`
+        : "";
     container.innerHTML = data.contacts.map((contact, index) => {
         if (Array.isArray(contact.items)) {
             return `
@@ -770,6 +879,7 @@ export function renderContacts() {
                     <div class="contact-group-item">
                         <div class="contact-label">${item.label}</div>
                         <div class="contact-val">${valueHtml}</div>
+                        ${renderAudience(item.audience)}
                     </div>
                     `}).join("")}
                 </div>
@@ -787,6 +897,7 @@ export function renderContacts() {
             <div>
                 <div class="contact-label">${contact.label}</div>
                 <div class="contact-val">${valueHtml}</div>
+                ${renderAudience(contact.audience)}
             </div>
         </div>
     `}).join("");
