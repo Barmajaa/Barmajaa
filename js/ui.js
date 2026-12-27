@@ -753,6 +753,9 @@ export function closeSkill() {
 export function renderContacts() {
     const container = document.getElementById("contactLinks");
     if (!container) return;
+    const renderAudience = audience => audience
+        ? `<div class="contact-audience">${toEasternNumber(audience.count.toLocaleString("en-US")).replace(/,/g, "٬")} ${audience.label}</div>`
+        : "";
     container.innerHTML = data.contacts.map((contact, index) => {
         if (Array.isArray(contact.items)) {
             return `
@@ -770,6 +773,7 @@ export function renderContacts() {
                     <div class="contact-group-item">
                         <div class="contact-label">${item.label}</div>
                         <div class="contact-val">${valueHtml}</div>
+                        ${renderAudience(item.audience)}
                     </div>
                     `}).join("")}
                 </div>
@@ -787,6 +791,7 @@ export function renderContacts() {
             <div>
                 <div class="contact-label">${contact.label}</div>
                 <div class="contact-val">${valueHtml}</div>
+                ${renderAudience(contact.audience)}
             </div>
         </div>
     `}).join("");
