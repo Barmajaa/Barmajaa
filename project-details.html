@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <meta name="referrer" content="no-referrer"/>
+    <title>تفاصيل المشروع | برمجة</title>
+    <meta name="description" content="تفاصيل مشاريع فريق برمجة ومعلوماتها وتقنياتها."/>
+    <meta name="author" content="فريق برمجة"/>
+    <link rel="preload" href="fonts/RooyinFree-Regular.ttf" as="font" type="font/ttf" crossorigin/>
+    <link rel="stylesheet" href="css/base.css"/>
+    <link rel="stylesheet" href="css/layout.css"/>
+    <link rel="stylesheet" href="css/components.css"/>
+    <link rel="stylesheet" href="css/responsive.css"/>
+    <link rel="stylesheet" href="css/project-details.css"/>
+    <link rel="icon" href="favicon.ico" type="image/x-icon" sizes="256x256"/>
+    <script>
+        (function () {
+            const color = localStorage.getItem("themeColor");
+            const light = localStorage.getItem("themeLight");
+            const dim = localStorage.getItem("themeDim");
+            if (color && light && dim) {
+                document.documentElement.style.setProperty("--accent", color);
+                document.documentElement.style.setProperty("--accent-light", light);
+                document.documentElement.style.setProperty("--accent-dim", dim);
+            }
+        })();
+    </script>
+</head>
+<body>
+<header class="site-header">
+    <div class="logo">
+        <span class="site-name">({&#60;/&#62;})</span>
+    </div>
+    <a class="nav-btn project-details-back-link" href="index.html#projects">العودة إلى المشاريع</a>
+    <div class="theme-picker" aria-label="اختيار السمة">
+        <span class="theme-label">السمة:</span>
+        <button class="theme-swatch" data-color="#6b6b6b" data-light="#8a8a8a" data-dim="rgba(107,107,107,0.15)" title="رمادي" aria-label="السمة الرمادية"></button>
+        <button class="theme-swatch active" data-color="#8b1a1a" data-light="#c0392b" data-dim="rgba(139,26,26,0.15)" title="أحمر" aria-label="السمة الحمراء"></button>
+        <button class="theme-swatch" data-color="#1a4a8b" data-light="#2980b9" data-dim="rgba(26,74,139,0.15)" title="أزرق" aria-label="السمة الزرقاء"></button>
+        <button class="theme-swatch" data-color="#1a6b2e" data-light="#27ae60" data-dim="rgba(26,107,46,0.15)" title="أخضر" aria-label="السمة الخضراء"></button>
+        <button class="theme-swatch" data-color="#5b1a8b" data-light="#8e44ad" data-dim="rgba(91,26,139,0.15)" title="بنفسجي" aria-label="السمة البنفسجية"></button>
+        <button class="theme-swatch" data-color="#8b4a1a" data-light="#e67e22" data-dim="rgba(139,74,26,0.15)" title="برتقالي" aria-label="السمة البرتقالية"></button>
+    </div>
+</header>
+<main class="project-detail-main">
+    <div class="inner-wrap project-detail-wrap">
+        <p id="projectDetailsStatus" class="project-details-status" role="status">جاري تحميل تفاصيل المشروع...</p>
+        <div id="projectDetails" hidden></div>
+        <section id="projectNotFound" class="pixel-card project-not-found" aria-labelledby="projectNotFoundTitle" hidden>
+            <h1 id="projectNotFoundTitle">لم يتم العثور على المشروع</h1>
+            <p>قد يكون الرابط غير صحيح أو أن المشروع لم يعد متاحًا.</p>
+            <a class="pixel-btn small-btn" href="index.html#projects">العودة إلى المشاريع</a>
+        </section>
+    </div>
+</main>
+<footer class="site-footer">
+    (&#60;/&#62;)
+    <br/>
+    برمجة
+</footer>
+<script type="module" src="js/project-details.js"></script>
+</body>
+</html>

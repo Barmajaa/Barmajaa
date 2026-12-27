@@ -34,6 +34,6 @@ test("hidden sections are rendered only when they are first visited", () => {
 });
 
 test("project preview uses a compressed format and deferred image decoding", () => {
-    assert.match(data, /src: "images\/mma\/0\.webp"/);
+    assert.match(data, /src: "images\/mma\/munazzim-meem-alef-preview\.webp"/);
     assert.match(ui, /loading="lazy" decoding="async"/);
 });
