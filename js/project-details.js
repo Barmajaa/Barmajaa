@@ -1,6 +1,7 @@
 import {data} from './data.js';
 import {applyTheme, restoreThemeFromStorage} from './theme.js';
-import {closeSkill, openSkill} from './ui.js';
+import {closeSkill, openSkill, initializeSkillPreviews} from './ui.js';
+import {getProjectStatusLabel, getProjectStatusStageKey, getProjectStatusTooltipId, renderProjectStatusContent} from './project-status.js';
 
 export function findProjectById(projectId) {
     return [...data.projects, ...data.contributedProjects].find(project => project.id === projectId) || null;
@@ -18,6 +19,10 @@ function escapeHtml(value) {
 
 function formatEasternNumber(value) {
     return String(value).replace(/\d/g, digit => "٠١٢٣٤٥٦٧٨٩"[digit]);
+}
+
+function formatWesternNumber(value) {
+    return String(value).replace(/[٠-٩]/g, digit => "0123456789"["٠١٢٣٤٥٦٧٨٩".indexOf(digit)]);
 }
 
 function getMediaSource(source) {
@@ -39,14 +44,13 @@ export function renderProjectDetails(project) {
     if (!project || typeof project !== "object") return "";
 
     const metadata = [
-        project.year && {label: "سنة المشروع", value: formatEasternNumber(project.year)},
+        project.year && {label: "سنة المشروع", value: formatEasternNumber(project.year), className: "project-detail-meta-year"},
         project.category && {label: "المنصة", value: project.category},
-        {label: "الحالة", value: project.comingSoon ? "قيد التطوير" : "مكتمل"},
+        {label: "الحالة", value: getProjectStatusLabel(project)},
         project.releaseInfo?.version && {label: "نسخة مرشحة", value: project.releaseInfo.version}
     ].filter(Boolean);
     const media = Array.isArray(project.media) ? project.media.filter(item => item && ["image", "video"].includes(item.type) && getMediaSource(item.src)) : [];
     const heroMedia = media[0] || null;
-    const heroMediaLabel = heroMedia?.label || (heroMedia?.type === "video" ? heroMedia.caption || "عرض مرئي للمشروع" : heroMedia ? "واجهة المشروع" : "معاينة المشروع");
     const galleryMedia = heroMedia ? media.slice(1) : [];
     const features = Array.isArray(project.features) ? project.features.filter(item => typeof item === "string" || item && typeof item === "object") : [];
     const planningMethods = Array.isArray(project.planningMethods) ? project.planningMethods : [];
@@ -75,14 +79,14 @@ export function renderProjectDetails(project) {
                     <p class="project-detail-eyebrow"><span>ملف المشروع</span><span>نظرة شاملة</span></p>
                     <h1 id="projectDetailTitle">${escapeHtml(project.title || "مشروع")}</h1>
                     <div class="project-detail-hero-badges">
-                        ${project.category ? `<span class="project-detail-badge">${escapeHtml(project.category)}</span>` : ""}
-                        <span class="project-detail-badge${project.comingSoon ? " project-detail-badge-accent" : ""}">${project.comingSoon ? "قيد التطوير" : "مكتمل"}</span>
+                        ${project.category ? `<span class="project-detail-badge project-detail-badge-category${project.category === "Desktop" ? " project-detail-badge-desktop" : ""}">${escapeHtml(project.category)}</span>` : ""}
+                        <span class="project-detail-badge project-detail-badge-status-${getProjectStatusStageKey(project)}"${getProjectStatusTooltipId(project, "details") ? ` tabindex="0" aria-describedby="${getProjectStatusTooltipId(project, "details")}"` : ""}>${renderProjectStatusContent(project, "details")}</span>
                     </div>
                     ${project.desc ? `<p class="project-detail-summary">${escapeHtml(project.desc)}</p>` : ""}
                     ${technologies.length ? `
                         <ul class="project-detail-hero-tags" aria-label="التقنيات الرئيسية">
-                            ${technologies.slice(0, 3).map(tag => `<li><button type="button" class="technology-tag" data-technology="${escapeHtml(tag)}" aria-haspopup="dialog">${escapeHtml(tag)}</button></li>`).join("")}
-                            ${technologies.length > 3 ? `<li class="project-detail-more-tags">+${formatEasternNumber(technologies.length - 3)}</li>` : ""}
+                            ${technologies.slice(0, 3).map(tag => `<li class="project-detail-tech-tag"><button type="button" class="tag technology-tag project-detail-tech-button" data-technology="${escapeHtml(tag)}" aria-haspopup="dialog">${escapeHtml(tag)}</button></li>`).join("")}
+                            ${technologies.length > 3 ? `<li class="project-detail-more-tags" dir="ltr">+${formatWesternNumber(technologies.length - 3)}</li>` : ""}
                         </ul>
                     ` : ""}
                     ${links.length || features.length ? `
@@ -94,16 +98,15 @@ export function renderProjectDetails(project) {
                 </div>
                 <div class="project-detail-hero-visual project-preview-frame">
                     ${heroMedia ? renderMedia(heroMedia, true) : '<div class="project-detail-hero-placeholder" aria-hidden="true"><span>&lt;/&gt;</span></div>'}
-                    <span class="project-detail-visual-label">${escapeHtml(heroMediaLabel)}</span>
                 </div>
             </header>
             <dl class="project-detail-meta">
-                ${metadata.map(item => `<div><dt>${item.label}</dt><dd>${escapeHtml(item.value)}</dd></div>`).join("")}
+                ${metadata.map(item => `<div${item.className ? ` class="${item.className}"` : ""}><dt>${item.label}</dt><dd${item.className ? ' dir="ltr"' : ""}>${escapeHtml(item.value)}</dd></div>`).join("")}
             </dl>
             <section class="project-detail-section" aria-labelledby="projectDescriptionTitle">
                 <p class="project-detail-section-kicker">01 <span>عن الفكرة</span></p>
                 <h2 id="projectDescriptionTitle">مساحة واحدة لتنظيم الصورة كاملة</h2>
-                <p>${escapeHtml(project.longDescription || project.desc || "لا تتوفر نبذة عن هذا المشروع حاليًا.")}</p>
+                <p>${escapeHtml(project.longDescription || "لا تتوفر نبذة عن هذا المشروع حاليًا.")}</p>
             </section>
             ${features.length ? `
                 <section class="project-detail-section" aria-labelledby="projectFeaturesTitle">
@@ -133,7 +136,7 @@ export function renderProjectDetails(project) {
                 <section class="project-detail-section" aria-labelledby="projectTechnologiesTitle">
                     <p class="project-detail-section-kicker">04 <span>التقنيات</span></p>
                     <h2 id="projectTechnologiesTitle">مبني بأدوات حديثة</h2>
-                    <ul class="tag-list project-detail-tags project-detail-tech-tags">${technologies.map(tag => `<li class="tag"><button type="button" class="technology-tag" data-technology="${escapeHtml(tag)}" aria-haspopup="dialog">${escapeHtml(tag)}</button></li>`).join("")}</ul>
+                    <ul class="tag-list project-detail-tags project-detail-tech-tags">${technologies.map(tag => `<li class="project-detail-tech-tag"><button type="button" class="tag technology-tag project-detail-tech-button" data-technology="${escapeHtml(tag)}" aria-haspopup="dialog">${escapeHtml(tag)}</button></li>`).join("")}</ul>
                 </section>
             ` : ''}
             ${technicalDetails.length ? `
@@ -186,6 +189,7 @@ export function renderProjectDetails(project) {
 }
 
 if (typeof document !== "undefined") {
+    initializeSkillPreviews();
     restoreThemeFromStorage();
     document.querySelectorAll(".theme-swatch").forEach(swatch => {
         swatch.addEventListener("click", () => applyTheme(swatch.dataset.color, swatch.dataset.light, swatch.dataset.dim, swatch));
