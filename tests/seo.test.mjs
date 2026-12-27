@@ -27,7 +27,13 @@ test("SEO titles, descriptions, canonical URL, and structured data are consisten
 
     const graph = JSON.parse(jsonLd)["@graph"];
     const organization = graph.find(item => item["@type"] === "Organization");
+    const website = graph.find(item => item["@type"] === "WebSite");
     const page = graph.find(item => item["@type"] === "WebPage");
+    assert.equal(website.name, "برمجة");
+    assert.equal(website.alternateName, "فريق برمجة");
+    assert.equal(website.url, canonical);
+    assert.equal(website.description, description);
+    assert.equal(organization.description, description);
     assert.equal(organization.logo.url, "https://barmajaa.github.io/Barmajaa/favicon.ico");
     assert.equal(organization.logo.width, 256);
     assert.equal(organization.logo.height, 256);
