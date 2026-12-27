@@ -1,7 +1,7 @@
 import {chartState, data} from './data.js';
 import {getCurrentIslamicDate, localizePageNumbers, toEasternNumber} from './utils.js';
 import {applyTheme, restoreThemeFromStorage} from './theme.js';
-import {renderStats, renderProjects, renderTeam, renderSkills, renderContacts, closeCV, closeSkill, renderHomeAnalysis} from './ui.js';
+import {renderStats, renderProjects, renderTeam, renderSkills, renderContacts, closeCV, closeSkill, renderHomeAnalysis, initializeSkillPreviews} from './ui.js';
 import {gotoSection} from './navigation.js';
 import {typeHero} from './animation.js';
 
@@ -46,6 +46,7 @@ function navigateToSection(name) {
 }
 
 document.addEventListener("DOMContentLoaded", function () {
+    initializeSkillPreviews();
     localizePageNumbers();
     restoreThemeFromStorage();
     updateHijriDate();

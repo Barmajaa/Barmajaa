@@ -219,3 +219,9 @@
         width: 100%;
     }
 }
+
+@media (max-width: 1024px), (hover: none), (pointer: coarse) {
+    .skill-preview {
+        display: none !important;
+    }
+}
