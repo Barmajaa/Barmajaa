@@ -47,6 +47,16 @@ body {
     overflow-x: hidden;
 }
 
+::selection {
+    background-color: var(--accent);
+    color: #fff;
+}
+
+::-moz-selection {
+    background-color: var(--accent);
+    color: #fff;
+}
+
 a {
     cursor: pointer;
 }
