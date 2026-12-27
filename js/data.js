@@ -206,6 +206,8 @@ export const data = {
                 status: "مرشح إصدار قيد التجهيز، وليس إصدارًا منشورًا.",
                 distribution: "أُعدّت حزم Windows MSI وLinux x64 DEB وفُحصت، لكنها لم تُنشر بعد. التثبيت والتشغيل التفاعلي على Linux ما زالا بحاجة إلى تحقق."
             },
+            downloads: [],
+            releasesLink: "https://github.com/Barmajaa/MunazzimMeemAlef/releases",
             tags: ["Kotlin", "Kotlin Multiplatform", "Compose Multiplatform", "Material 3", "SQLDelight", "SQLite"],
             media: [
                 // {type: "video", src: "videos/1.mp4", poster: "images/1.png", alt: "عرض للمشروع"},
@@ -226,7 +228,7 @@ export const data = {
             icon: "◆",
             label: "جيتهب",
             value: "https://github.com/Barmajaa",
-            audience: {count: 4, label: "متابع"}
+            audience: {id: "github", label: "متابع"}
         },
         {
             icon: "▲",
@@ -235,12 +237,12 @@ export const data = {
                 {
                     label: "القناة",
                     value: "https://t.me/Barmajaa",
-                    audience: {count: 4378, label: "مشترك"}
+                    audience: {id: "telegramChannel", label: "مشترك"}
                 },
                 {
                     label: "المجموعة",
                     value: "https://t.me/HadeethBarmajaa",
-                    audience: {count: 347, label: "عضو"}
+                    audience: {id: "telegramGroup", label: "عضو"}
                 },
                 {
                     label: "خاص",
@@ -252,7 +254,7 @@ export const data = {
             icon: "▰",
             label: "يوتيوب",
             value: "https://www.youtube.com/@Barmajaa",
-            audience: {count: 58, label: "مشترك"}
+            audience: {id: "youtube", label: "مشترك"}
         }
     ]
 };

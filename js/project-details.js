@@ -40,6 +40,27 @@ function getExternalUrl(value) {
     }
 }
 
+export function getProjectDownloads(project) {
+    if (!Array.isArray(project?.downloads)) return [];
+    return project.downloads.map(option => {
+        const url = getExternalUrl(option?.url);
+        if (typeof option?.label !== "string" || !option.label.trim() || !url) return null;
+        return {label: option.label.trim(), url};
+    }).filter(Boolean);
+}
+
+export function renderProjectDownloads(project) {
+    const downloads = getProjectDownloads(project);
+    if (downloads.length) {
+        return `<ul class="project-download-list" aria-label="خيارات تنزيل التطبيق">${downloads.map(option => `
+            <li><a class="project-download-option" href="${escapeHtml(option.url)}" download><span>${escapeHtml(option.label)}</span><span class="project-download-option-action" aria-hidden="true">تنزيل ↓</span></a></li>
+        `).join("")}</ul>`;
+    }
+
+    const releasesLink = getExternalUrl(project?.releasesLink);
+    return `<p class="project-download-empty">لا تتوفر ملفات تثبيت منشورة لهذا المشروع حاليًا.${releasesLink ? ` <a href="${escapeHtml(releasesLink)}" target="_blank" rel="noopener noreferrer">عرض الإصدارات</a>` : ""}</p>`;
+}
+
 export function renderProjectDetails(project) {
     if (!project || typeof project !== "object") return "";
 
@@ -62,6 +83,7 @@ export function renderProjectDetails(project) {
         {label: "مستودع GitHub", actionLabel: "استكشف المشروع على GitHub", href: getExternalUrl(project.githubLink)},
         {label: "الموقع الإلكتروني", href: getExternalUrl(project.websiteLink)}
     ].filter(link => link.href);
+    const downloads = getProjectDownloads(project);
     const renderMedia = (item, isHero = false) => {
         const source = escapeHtml(getMediaSource(item.src));
         const alt = escapeHtml(item.alt || project.title || "وسائط المشروع");
@@ -89,9 +111,10 @@ export function renderProjectDetails(project) {
                             ${technologies.length > 3 ? `<li class="project-detail-more-tags" dir="ltr">+${formatWesternNumber(technologies.length - 3)}</li>` : ""}
                         </ul>
                     ` : ""}
-                    ${links.length || features.length ? `
+                    ${links.length || features.length || downloads.length || project.category === "Desktop" ? `
                         <div class="project-detail-hero-actions">
                             ${links.map((link, index) => `<a class="pixel-btn small-btn${index === 0 ? " project-detail-primary-link" : ""}" href="${escapeHtml(link.href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(link.actionLabel || link.label)}</a>`).join("")}
+                            ${project.category === "Desktop" || downloads.length ? '<button type="button" class="pixel-btn small-btn project-detail-download-button" aria-haspopup="dialog" aria-controls="projectDownloadModal">تنزيل التطبيق <span aria-hidden="true">↓</span></button>' : ""}
                             ${features.length ? '<a class="project-detail-explore" href="#projectFeaturesTitle">اكتشف المميزات <span aria-hidden="true">↓</span></a>' : ""}
                         </div>
                     ` : ""}
@@ -195,12 +218,26 @@ if (typeof document !== "undefined") {
         swatch.addEventListener("click", () => applyTheme(swatch.dataset.color, swatch.dataset.light, swatch.dataset.dim, swatch));
     });
     const skillModal = document.getElementById("skillModal");
+    const downloadModal = document.getElementById("projectDownloadModal");
+    let downloadModalTrigger = null;
+    const closeDownloadModal = () => {
+        if (!downloadModal) return;
+        downloadModal.classList.remove("active");
+        downloadModal.setAttribute("aria-hidden", "true");
+        if (downloadModalTrigger?.isConnected) downloadModalTrigger.focus();
+        downloadModalTrigger = null;
+    };
     skillModal?.addEventListener("click", event => {
         if (event.target === skillModal) closeSkill();
     });
     document.getElementById("skillModalClose")?.addEventListener("click", closeSkill);
+    downloadModal?.addEventListener("click", event => {
+        if (event.target === downloadModal) closeDownloadModal();
+    });
+    document.getElementById("projectDownloadModalClose")?.addEventListener("click", closeDownloadModal);
     document.addEventListener("keydown", event => {
         if (event.key === "Escape" && skillModal?.classList.contains("active")) closeSkill();
+        if (event.key === "Escape" && downloadModal?.classList.contains("active")) closeDownloadModal();
     });
 
     const project = findProjectById(new URLSearchParams(window.location.search).get("id"));
@@ -212,6 +249,14 @@ if (typeof document !== "undefined") {
         details.innerHTML = renderProjectDetails(project);
         details.querySelectorAll(".technology-tag").forEach(button => {
             button.addEventListener("click", () => openSkill(button.dataset.technology, button));
+        });
+        details.querySelector(".project-detail-download-button")?.addEventListener("click", event => {
+            if (!downloadModal) return;
+            document.getElementById("projectDownloadOptions").innerHTML = renderProjectDownloads(project);
+            downloadModalTrigger = event.currentTarget;
+            downloadModal.classList.add("active");
+            downloadModal.setAttribute("aria-hidden", "false");
+            document.getElementById("projectDownloadModalClose").focus();
         });
         details.hidden = false;
         document.title = `${project.title} | برمجة`;

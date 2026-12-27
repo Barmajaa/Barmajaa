@@ -322,6 +322,93 @@
     color: var(--accent-light);
 }
 
+.project-detail-download-button,
+.project-detail-download-button:hover {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    border: 2px solid var(--accent);
+    background: var(--accent-dim);
+    box-shadow: 3px 3px 0 var(--accent);
+    color: var(--text);
+    cursor: pointer;
+    transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
+}
+
+.project-detail-download-button:hover {
+    box-shadow: 1px 1px 0 var(--accent);
+    transform: translate(2px, 2px);
+}
+
+.project-detail-download-button:focus-visible {
+    outline: 2px solid var(--accent-light);
+    outline-offset: 4px;
+}
+
+.project-download-modal-content {
+    direction: rtl;
+    max-width: 520px;
+}
+
+.project-download-modal-content .modal-title {
+    padding-left: 32px;
+}
+
+.project-download-intro,
+.project-download-empty {
+    color: var(--text-muted);
+    line-height: 1.8;
+}
+
+.project-download-list {
+    display: grid;
+    gap: 10px;
+    margin: 20px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.project-download-option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 14px 16px;
+    border: 1px solid var(--border);
+    background: var(--bg2);
+    color: var(--text);
+    text-decoration: none;
+    transition: border-color 0.15s ease, background 0.15s ease, transform 0.15s ease;
+}
+
+.project-download-option:hover {
+    border-color: var(--accent);
+    background: var(--accent-dim);
+    color: var(--text);
+    transform: translateY(-2px);
+}
+
+.project-download-option:focus-visible,
+.project-download-empty a:focus-visible {
+    outline: 2px solid var(--accent-light);
+    outline-offset: 3px;
+}
+
+.project-download-option-action {
+    color: var(--accent-light);
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.project-download-empty {
+    margin-top: 16px;
+}
+
+.project-download-empty a {
+    color: var(--accent-light);
+    white-space: nowrap;
+}
+
 .project-detail-hero-visual {
     min-width: 0;
 }
@@ -778,11 +865,15 @@
 @media (prefers-reduced-motion: reduce) {
     .project-feature,
     .project-detail-explore,
-    .project-detail-tags .tag {
+    .project-detail-tags .tag,
+    .project-detail-download-button,
+    .project-download-option {
         transition: none;
     }
 
-    .project-feature:hover {
+    .project-feature:hover,
+    .project-detail-download-button:hover,
+    .project-download-option:hover {
         transform: none;
     }
 }
