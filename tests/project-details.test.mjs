@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
 import {data} from "../js/data.js";
-import {findProjectById, renderProjectDetails} from "../js/project-details.js";
+import {findProjectById, getProjectDownloads, renderProjectDetails, renderProjectDownloads} from "../js/project-details.js";
 import {getProjectStatusLabel, getProjectStatusStageKey, renderProjectStatusContent} from "../js/project-status.js";
 
 const detailsPage = await readFile(new URL("../project-details.html", import.meta.url), "utf8");
@@ -222,6 +222,34 @@ test("website-only projects use a matching external-link label", () => {
     assert.ok(details.includes('href="https://example.com/"'));
     assert.ok(details.includes("الموقع الإلكتروني"));
     assert.ok(!details.includes("استكشف المشروع على GitHub"));
+});
+
+test("desktop project details open a download dialog with only available release choices", () => {
+    const project = data.projects.find(item => item.id === "munazzim-meem-alef");
+    const details = renderProjectDetails(project);
+    const downloadOptions = renderProjectDownloads(project);
+
+    assert.match(details, /class="pixel-btn small-btn project-detail-download-button"[^>]*aria-haspopup="dialog"/);
+    assert.match(detailsPage, /id="projectDownloadModal"[^>]*aria-hidden="true"/);
+    assert.match(detailsPage, /aria-labelledby="projectDownloadModalTitle"/);
+    assert.match(projectDetailsScript, /projectDownloadOptions"\)\.innerHTML = renderProjectDownloads\(project\)/);
+    assert.deepEqual(getProjectDownloads(project), []);
+    assert.match(downloadOptions, /لا تتوفر ملفات تثبيت منشورة/);
+    assert.match(downloadOptions, /https:\/\/github\.com\/Barmajaa\/MunazzimMeemAlef\/releases/);
+
+    const projectWithPublishedDownloads = {
+        ...project,
+        downloads: [
+            {label: "Windows (MSI)", url: "https://example.com/app.msi"},
+            {label: "Linux (DEB)", url: "javascript:alert(1)"}
+        ]
+    };
+    const options = renderProjectDownloads(projectWithPublishedDownloads);
+
+    assert.deepEqual(getProjectDownloads(projectWithPublishedDownloads), [{label: "Windows (MSI)", url: "https://example.com/app.msi"}]);
+    assert.match(options, /Windows \(MSI\)/);
+    assert.doesNotMatch(options, /javascript:/);
+    assert.doesNotMatch(options, /لا تتوفر ملفات تثبيت منشورة/);
 });
 
 test("project details escape text and media attributes", () => {
