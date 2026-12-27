@@ -1,5 +1,3 @@
-import {renderStatistics} from './statistics.js';
-
 export function applyTheme(color, light, dim, swatchElement) {
     document.documentElement.style.setProperty("--accent", color);
     document.documentElement.style.setProperty("--accent-light", light);
@@ -29,7 +27,7 @@ export function applyTheme(color, light, dim, swatchElement) {
 
     if (statsSection && statsSection.classList.contains("active")) {
         requestAnimationFrame(() => {
-            renderStatistics();
+            import("./statistics.js").then(({renderStatistics}) => renderStatistics());
         });
     }
 

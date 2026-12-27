@@ -1,5 +1,29 @@
-import {renderStatistics} from './statistics.js';
 import {animateStats} from './animation.js';
+
+let statisticsModulePromise = null;
+let statisticsRendered = false;
+
+function showStatistics(section) {
+    if (!statisticsModulePromise) statisticsModulePromise = import("./statistics.js");
+    statisticsModulePromise.then(({populateYearFilter, renderStatistics}) => {
+        if (!section.classList.contains("active")) return;
+        if (statisticsRendered) {
+            section.classList.add("visible");
+            animateSectionElements("statistics");
+            return;
+        }
+        populateYearFilter();
+        renderStatistics(() => {
+            if (!section.classList.contains("active")) return;
+            section.classList.add("visible");
+            animateSectionElements("statistics");
+        });
+        statisticsRendered = true;
+    }).catch(error => {
+        console.error("Statistics could not be loaded:", error);
+        if (section.classList.contains("active")) section.classList.add("visible");
+    });
+}
 
 export function gotoSection(name) {
     document.querySelectorAll(".page-section").forEach(section => section.classList.remove("active", "visible"));
@@ -17,10 +41,7 @@ export function gotoSection(name) {
     window.scrollTo({top: 0, behavior: "smooth"});
     requestAnimationFrame(() => {
         if (name === "statistics") {
-            renderStatistics(() => {
-                section.classList.add("visible");
-                animateSectionElements(name);
-            });
+            showStatistics(section);
         } else {
             section.classList.add("visible");
             animateSectionElements(name);

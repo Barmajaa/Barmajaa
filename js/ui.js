@@ -82,7 +82,7 @@ function renderProjectMedia(project) {
                             </div>
                             <button class="project-media-expand" type="button" data-video-expand aria-label="تكبير معاينة الفيديو">${projectMediaIcon("expand")}</button>
                         ` : `
-                            <img src="${escapeHtml(item.src)}" alt="${escapeHtml(item.alt || project.title)}" loading="lazy" data-project-image role="button" tabindex="0" aria-label="فتح الصورة المكبرة: ${escapeHtml(item.alt || project.title)}"/>
+                            <img src="${escapeHtml(item.src)}" alt="${escapeHtml(item.alt || project.title)}" loading="lazy" decoding="async" data-project-image role="button" tabindex="0" aria-label="فتح الصورة المكبرة: ${escapeHtml(item.alt || project.title)}"/>
                         `}
                         ${item.caption ? `<span class="project-media-caption">${escapeHtml(item.caption)}</span>` : ''}
                     </div>

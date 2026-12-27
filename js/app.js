@@ -2,30 +2,54 @@ import {chartState, data} from './data.js';
 import {getCurrentIslamicDate, localizePageNumbers, toEasternNumber} from './utils.js';
 import {applyTheme, restoreThemeFromStorage} from './theme.js';
 import {renderStats, renderProjects, renderTeam, renderSkills, renderContacts, closeCV, closeSkill, renderHomeAnalysis} from './ui.js';
-import {renderStatistics, populateYearFilter} from './statistics.js';
-import {gotoSection, animateSectionElements} from './navigation.js';
-import {animateStats, typeHero} from './animation.js';
-import {initializePosts} from './posts.js';
+import {gotoSection} from './navigation.js';
+import {typeHero} from './animation.js';
+
+const renderedSections = new Set();
+let postsInitializationPromise = null;
+
+function initializeSection(name) {
+    if (name === "posts") {
+        if (!postsInitializationPromise) {
+            postsInitializationPromise = import("./posts.js")
+                .then(({initializePosts}) => initializePosts())
+                .catch(error => {
+                    postsInitializationPromise = null;
+                    const status = document.getElementById("postsStatus");
+                    if (status) status.textContent = "تعذر تحميل المنشورات. تحقق من اتصالك أو من ملفات الفهرس.";
+                    console.error("Posts could not be initialized:", error);
+                });
+        }
+        return;
+    }
+
+    if (renderedSections.has(name)) return;
+    const renderers = {
+        home() {
+            renderStats();
+            renderHomeAnalysis();
+        },
+        projects: renderProjects,
+        team: renderTeam,
+        skills: renderSkills,
+        contact: renderContacts
+    };
+    const render = renderers[name];
+    if (!render) return;
+    render();
+    renderedSections.add(name);
+}
+
+function navigateToSection(name) {
+    initializeSection(name);
+    gotoSection(name);
+}
 
 document.addEventListener("DOMContentLoaded", function () {
     localizePageNumbers();
     restoreThemeFromStorage();
     updateHijriDate();
     setInterval(updateHijriDate, 60000);
-    renderStats();
-    renderProjects();
-    renderTeam();
-    renderSkills();
-    renderContacts();
-    initializePosts();
-    renderHomeAnalysis();
-    populateYearFilter();
-    renderStatistics();
-    document.getElementById("home").classList.add("visible");
-    setTimeout(() => {
-        animateSectionElements("home");
-        animateStats();
-    }, 200);
 });
 
 document.getElementById("cvModal").addEventListener("click", function (event) {
@@ -48,22 +72,19 @@ document.querySelectorAll(".nav-btn").forEach(link => {
     link.addEventListener("click", function (event) {
         event.preventDefault();
         const section = this.dataset.section;
-        gotoSection(section);
+        navigateToSection(section);
         if (window.location.hash !== `#${section}`) window.history.pushState(null, "", `#${section}`);
     });
 });
 
 window.addEventListener("popstate", () => {
     const section = window.location.hash.slice(1) || "home";
-    if (document.getElementById(section)?.classList.contains("page-section")) gotoSection(section);
+    if (document.getElementById(section)?.classList.contains("page-section")) navigateToSection(section);
 });
-
-const initialSection = window.location.hash.slice(1);
-if (document.getElementById(initialSection)?.classList.contains("page-section")) gotoSection(initialSection);
 
 document.querySelectorAll("[data-goto]").forEach(button => {
     button.addEventListener("click", function () {
-        gotoSection(this.dataset.goto);
+        navigateToSection(this.dataset.goto);
     });
 });
 
@@ -193,14 +214,21 @@ setupContactForm(document.getElementById("teamApplicationForm"), "✅ تم إر�
 
 document.getElementById("yearFilter").addEventListener("change", function () {
     chartState.selectedYear = this.value;
-    renderStatistics();
+    refreshStatistics();
 });
 
 document.getElementById("resetStatistics").addEventListener("click", function () {
     chartState.selectedYear = "all";
     document.getElementById("yearFilter").value = "all";
-    renderStatistics();
+    refreshStatistics();
 });
+
+function refreshStatistics() {
+    if (!document.getElementById("statistics").classList.contains("active")) return;
+    import("./statistics.js").then(({renderStatistics}) => {
+        if (document.getElementById("statistics").classList.contains("active")) renderStatistics();
+    });
+}
 
 const backBtn = document.getElementById("backToTop");
 window.addEventListener("scroll", function () {
@@ -215,7 +243,7 @@ let resizeTimer = null;
 window.addEventListener("resize", function () {
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(() => {
-        if (document.getElementById("statistics").classList.contains("active")) renderStatistics();
+        refreshStatistics();
     }, 150);
 });
 
@@ -227,4 +255,7 @@ function updateHijriDate() {
     el.textContent = `${toEasternNumber(islamic.day)} ${months[islamic.month - 1]} ${toEasternNumber(islamic.year)}`;
 }
 
+const initialSection = window.location.hash.slice(1);
+const section = document.getElementById(initialSection)?.classList.contains("page-section") ? initialSection : "home";
+navigateToSection(section);
 typeHero();

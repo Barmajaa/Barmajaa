@@ -151,7 +151,7 @@ export const data = {
             tags: ["Kotlin", "Jetpack Compose", "KMP"],
             media: [
                 // {type: "video", src: "videos/1.mp4", poster: "images/1.png", alt: "عرض للمشروع"},
-                {type: "image", src: "images/mma/0.png", alt: "لقطة من المشروع"}
+                {type: "image", src: "images/mma/0.webp", alt: "لقطة من المشروع"}
             ],
             githubLink: "https://github.com/Barmajaa/MunazzimMeemAlef"
             // websiteLink: ""
