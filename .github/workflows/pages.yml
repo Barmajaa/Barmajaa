@@ -34,20 +34,7 @@ jobs:
       - name: Upload static site
         uses: actions/upload-pages-artifact@v3
         with:
-          path: |
-            index.html
-            project-details.html
-            BarmajaaPreview.png
-            favicon.ico
-            googlec0f74df6c49ff928.html
-            robots.txt
-            sitemap.xml
-            css/**
-            fonts/**
-            images/**
-            js/**
-            posts/**
-            videos/**
+          path: .
 
   deploy:
     environment:
