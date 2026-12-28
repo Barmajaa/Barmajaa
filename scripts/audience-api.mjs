@@ -43,23 +43,31 @@ export async function fetchAudienceCounts(fetchImpl = globalThis.fetch, env = pr
         key: youtubeApiKey
     });
 
-    const [github, telegramChannel, telegramGroup, youtube] = await Promise.all([
-        fetchJson(fetchImpl, githubUrl, "GitHub", githubOptions),
-        fetchJson(fetchImpl, telegramUrl("@Barmajaa"), "Telegram channel"),
-        fetchJson(fetchImpl, telegramUrl("@HadeethBarmajaa"), "Telegram group"),
-        fetchJson(fetchImpl, youtubeUrl, "YouTube")
-    ]);
-
-    if (telegramChannel.ok !== true || telegramGroup.ok !== true) {
-        throw new Error("Telegram could not read one or more chat member counts.");
-    }
-    const youtubeSubscribers = youtube.items?.[0]?.statistics?.subscriberCount;
-    if (youtubeSubscribers === undefined) throw new Error("YouTube did not return a public subscriber count.");
-
-    return {
-        github: parseCount(github.followers, "GitHub"),
-        telegramChannel: parseCount(telegramChannel.result, "Telegram channel"),
-        telegramGroup: parseCount(telegramGroup.result, "Telegram group"),
-        youtube: parseCount(youtubeSubscribers, "YouTube")
-    };
+    const requests = [
+        ["github", fetchJson(fetchImpl, githubUrl, "GitHub", githubOptions)
+            .then(github => parseCount(github.followers, "GitHub"))],
+        ["telegramChannel", fetchJson(fetchImpl, telegramUrl("@Barmajaa"), "Telegram channel")
+            .then(channel => {
+                if (channel.ok !== true) throw new Error("Telegram could not read the channel member count.");
+                return parseCount(channel.result, "Telegram channel");
+            })],
+        ["telegramGroup", fetchJson(fetchImpl, telegramUrl("@HadeethBarmajaa"), "Telegram group")
+            .then(group => {
+                if (group.ok !== true) throw new Error("Telegram could not read the group member count.");
+                return parseCount(group.result, "Telegram group");
+            })],
+        ["youtube", fetchJson(fetchImpl, youtubeUrl, "YouTube")
+            .then(youtube => {
+                const subscribers = youtube.items?.[0]?.statistics?.subscriberCount;
+                if (subscribers === undefined) throw new Error("YouTube did not return a public subscriber count.");
+                return parseCount(subscribers, "YouTube");
+            })]
+    ];
+    const results = await Promise.allSettled(requests.map(([, request]) => request));
+    const counts = {};
+    results.forEach((result, index) => {
+        if (result.status === "fulfilled") counts[requests[index][0]] = result.value;
+    });
+    if (!Object.keys(counts).length) throw new Error("No audience counts are available.");
+    return counts;
 }

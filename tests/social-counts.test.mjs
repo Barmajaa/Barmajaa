@@ -63,13 +63,13 @@ test("uses the configured API endpoint for audience counts", async () => {
     ];
     globalThis.document = {querySelectorAll: () => elements};
     globalThis.fetch = async (url, options) => {
-        assert.equal(url, "https://audience-api.example.com/counts");
+        assert.equal(url, "https://barmajaa-audience-api.barmajaa.workers.dev/counts");
         assert.equal(options, undefined);
         return {ok: true, json: async () => ({counts: {github: 7890}, updatedAt: "2026-12-28T00:00:00.000Z"})};
     };
 
     try {
-        await refreshAudienceCounts("https://audience-api.example.com/counts");
+        await refreshAudienceCounts();
         assert.equal(elements[0].textContent, "٧٬٨٩٠ متابع");
     } finally {
         if (originalDocument === undefined) delete globalThis.document;
@@ -79,7 +79,7 @@ test("uses the configured API endpoint for audience counts", async () => {
     }
 });
 
-test("uses the local audience API on localhost when no external API is configured", async () => {
+test("uses the local audience API on localhost when explicitly selected", async () => {
     const originalDocument = globalThis.document;
     const originalFetch = globalThis.fetch;
     const originalLocation = globalThis.location;
@@ -92,7 +92,7 @@ test("uses the local audience API on localhost when no external API is configure
     };
 
     try {
-        await refreshAudienceCounts();
+        await refreshAudienceCounts("http://127.0.0.1:3001/counts");
         assert.equal(element.textContent, "٧٬٨٩٠ متابع");
     } finally {
         if (originalDocument === undefined) delete globalThis.document;
@@ -104,7 +104,7 @@ test("uses the local audience API on localhost when no external API is configure
     }
 });
 
-test("shows unavailable when the local API fails without loading a snapshot", async () => {
+test("shows unavailable when the local API fails", async () => {
     const originalDocument = globalThis.document;
     const originalFetch = globalThis.fetch;
     const originalLocation = globalThis.location;
@@ -118,7 +118,7 @@ test("shows unavailable when the local API fails without loading a snapshot", as
     };
 
     try {
-        await refreshAudienceCounts();
+        await refreshAudienceCounts("http://127.0.0.1:3001/counts");
         assert.equal(element.textContent, "تعذر تحديث العدد");
         assert.deepEqual(requests, ["http://127.0.0.1:3001/counts"]);
     } finally {
@@ -131,7 +131,7 @@ test("shows unavailable when the local API fails without loading a snapshot", as
     }
 });
 
-test("shows unavailable without requesting a snapshot when no API is configured", async () => {
+test("shows unavailable without requesting a snapshot when no API URL is supplied", async () => {
     const originalDocument = globalThis.document;
     const originalFetch = globalThis.fetch;
     const element = {dataset: {audienceCount: "github", audienceLabel: "متابع"}, textContent: "جارٍ تحميل العدد..."};
@@ -143,7 +143,7 @@ test("shows unavailable without requesting a snapshot when no API is configured"
     };
 
     try {
-        await refreshAudienceCounts();
+        await refreshAudienceCounts("");
         assert.equal(element.textContent, "تعذر تحديث العدد");
         assert.equal(requestCount, 0);
     } finally {
