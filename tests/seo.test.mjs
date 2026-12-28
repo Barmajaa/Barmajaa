@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
+import {data} from "../js/data.js";
+import {buildProjectMetadata} from "../js/project-details.js";
 
 const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
 const sitemap = await readFile(new URL("../sitemap.xml", import.meta.url), "utf8");
@@ -49,6 +51,29 @@ test("sitemap contains the canonical page and a valid modification date", () => 
 
     assert.ok(sitemap.includes(`<loc>${canonical}</loc>`));
     assert.match(sitemap, /<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/);
+});
+
+test("homepage title and visible copy clearly identify the project-development team", () => {
+    const description = metaContent(/<meta name="description" content="([^"]+)"/);
+
+    assert.match(description, /برمجة لتطوير المشاريع البرمجية/);
+    assert.match(html, /فريق برمجة لتطوير المشاريع البرمجية/);
+});
+
+test("sitemap includes the canonical URL of each published project detail page", () => {
+    for (const project of [...data.projects, ...data.contributedProjects]) {
+        const {url} = buildProjectMetadata(project);
+        assert.ok(sitemap.includes(`<loc>${url}</loc>`), `Expected sitemap to include ${url}`);
+    }
+});
+
+test("project metadata builds a unique title, description, and canonical URL", () => {
+    const project = data.projects[0];
+    const metadata = buildProjectMetadata(project);
+
+    assert.equal(metadata.title, `${project.title} | برمجة`);
+    assert.equal(metadata.description, project.desc);
+    assert.equal(metadata.url, `https://barmajaa.github.io/Barmajaa/project-details.html?id=${project.id}`);
 });
 
 test("homepage omits the added overview and keeps section links crawlable", () => {

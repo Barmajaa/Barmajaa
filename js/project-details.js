@@ -8,6 +8,35 @@ export function findProjectById(projectId) {
     return [...data.projects, ...data.contributedProjects].find(project => project.id === projectId) || null;
 }
 
+export function buildProjectMetadata(project, pageUrl = "https://barmajaa.github.io/Barmajaa/project-details.html") {
+    if (!project || typeof project !== "object" || typeof project.id !== "string" || !project.id.trim()) return null;
+
+    const canonicalUrl = new URL(pageUrl);
+    canonicalUrl.search = "";
+    canonicalUrl.hash = "";
+    canonicalUrl.searchParams.set("id", project.id);
+
+    return {
+        title: `${project.title || "مشروع"} | برمجة`,
+        description: project.desc || "تفاصيل مشروع برمجي من أعمال فريق برمجة.",
+        url: canonicalUrl.href
+    };
+}
+
+function applyProjectMetadata(project) {
+    const metadata = buildProjectMetadata(project);
+    if (!metadata) return;
+
+    document.title = metadata.title;
+    document.querySelector('meta[name="description"]')?.setAttribute("content", metadata.description);
+    document.querySelector('link[rel="canonical"]')?.setAttribute("href", metadata.url);
+    document.querySelector('meta[property="og:title"]')?.setAttribute("content", metadata.title);
+    document.querySelector('meta[property="og:description"]')?.setAttribute("content", metadata.description);
+    document.querySelector('meta[property="og:url"]')?.setAttribute("content", metadata.url);
+    document.querySelector('meta[name="twitter:title"]')?.setAttribute("content", metadata.title);
+    document.querySelector('meta[name="twitter:description"]')?.setAttribute("content", metadata.description);
+}
+
 function escapeHtml(value) {
     return String(value).replace(/[&<>"']/g, character => ({
         "&": "&amp;",
@@ -264,8 +293,7 @@ if (typeof document !== "undefined") {
             document.getElementById("projectDownloadModalClose").focus();
         });
         details.hidden = false;
-        document.title = `${project.title} | برمجة`;
-        document.querySelector('meta[name="description"]')?.setAttribute("content", project.desc || "تفاصيل أحد مشاريع فريق برمجة.");
+        applyProjectMetadata(project);
     } else {
         notFound.hidden = false;
     }
