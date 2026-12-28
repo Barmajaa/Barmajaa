@@ -1,6 +1,7 @@
 import {data} from './data.js';
 import {toEasternNumber, getAllTechnologies, getSkillDetails, getMemberExperience, getTotalExperience, getTopTechnologyFromCVs, getAverageTechnologiesPerMember, getProjectsByYear, getTechnologyUsage, getCategoryUsage, getCompletedProjects} from './utils.js';
 import {getProjectStatusStageKey, getProjectStatusTooltipId, renderProjectStatusContent} from './project-status.js';
+import {initializeProjectMediaLoading} from './media-loading.js';
 
 export function renderStats() {
     const container = document.getElementById("statsContainer");
@@ -49,6 +50,7 @@ export function renderProjects() {
             </div>
         </div>
     `).join("");
+        initializeProjectMediaLoading(container);
         container.querySelectorAll(".technology-tag").forEach(button => {
             button.addEventListener("click", () => openSkill(button.dataset.technology, button));
         });
@@ -74,10 +76,10 @@ function renderProjectMedia(project) {
         <div class="project-media-carousel project-preview-frame" data-project-carousel dir="rtl" role="region" aria-label="معاينة وسائط ${escapeHtml(project.title)}">
             <div class="project-media-slides project-preview-stage">
                 ${media.map((item, index) => `
-                    <div class="project-media-slide${index === 0 ? ' active' : ''}" data-media-slide ${index === 0 ? '' : 'hidden'}>
+                    <div class="project-media-slide${index === 0 ? ' active' : ''}${item.type === "image" ? ' project-media-image-stage is-loading' : ''}" data-media-slide ${index === 0 ? '' : 'hidden'}>
                         ${item.type === "video" ? `
                             <div class="project-video-player" data-video-player>
-                                <video class="project-video-player-video" src="${escapeHtml(item.src)}"${item.poster ? ` poster="${escapeHtml(item.poster)}"` : ''} muted playsinline preload="none" aria-label="${escapeHtml(item.alt || project.title)}"></video>
+                                <video class="project-video-player-video" src="${escapeHtml(item.src)}"${item.poster ? ` poster="${escapeHtml(item.poster)}"` : ''} muted playsinline preload="auto" aria-label="${escapeHtml(item.alt || project.title)}"></video>
                                 <div class="project-video-controls" data-video-controls>
                                     <button class="project-video-control" type="button" data-video-play aria-label="تشغيل الفيديو">${projectMediaIcon("play")}</button>
                                     <time class="project-video-time" data-video-current>٠:٠٠</time>
@@ -88,7 +90,8 @@ function renderProjectMedia(project) {
                             </div>
                             <button class="project-media-expand" type="button" data-video-expand aria-label="تكبير معاينة الفيديو">${projectMediaIcon("expand")}</button>
                         ` : `
-                            <img class="project-preview-image" src="${escapeHtml(item.src)}" alt="${escapeHtml(item.alt || project.title)}" loading="lazy" decoding="async" data-project-image role="button" tabindex="0" aria-label="فتح الصورة المكبرة: ${escapeHtml(item.alt || project.title)}"/>
+                            <img class="project-preview-image" src="${escapeHtml(item.src)}" alt="${escapeHtml(item.alt || project.title)}" loading="eager" decoding="async" data-project-image data-project-media-image role="button" tabindex="0" aria-label="فتح الصورة المكبرة: ${escapeHtml(item.alt || project.title)}"/>
+                            <span class="project-media-loading" role="status" aria-label="جارٍ تحميل الصورة"><span class="project-media-loading-label">جارٍ تحميل الصورة</span><span class="project-media-loading-blocks" aria-hidden="true"><span class="project-media-loading-block"></span><span class="project-media-loading-block"></span><span class="project-media-loading-block"></span></span></span>
                         `}
                         ${item.type === "video" && item.caption ? `<span class="project-media-caption">${escapeHtml(item.caption)}</span>` : ''}
                     </div>

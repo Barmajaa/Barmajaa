@@ -37,4 +37,5 @@ test("resolves safe relative links against the Markdown source", () => {
 test("renders local images relative to the Markdown file", () => {
     const html = renderMarkdown("![صورة](../images/1.png)", "https://example.com/Barmajaa/posts/article.md");
     assert.match(html, /src="https:\/\/example\.com\/Barmajaa\/images\/1\.png"/);
+    assert.match(html, /loading="eager"/);
 });

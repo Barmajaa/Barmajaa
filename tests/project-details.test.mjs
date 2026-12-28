@@ -62,6 +62,22 @@ test("project details page renders all available project information", () => {
     assert.equal(details.match(new RegExp(project.media[0].src, "g"))?.length, 1);
 });
 
+test("all project detail images and videos are requested immediately", () => {
+    const details = renderProjectDetails({
+        id: "media-loading-check",
+        title: "اختبار الوسائط",
+        media: [
+            {type: "image", src: "preview.webp"},
+            {type: "image", src: "gallery.webp"},
+            {type: "video", src: "demo.mp4"}
+        ]
+    });
+
+    assert.equal((details.match(/loading="eager"/g) || []).length, 2);
+    assert.equal((details.match(/preload="auto"/g) || []).length, 1);
+    assert.doesNotMatch(details, /loading="lazy"|preload="metadata"/);
+});
+
 test("project metadata is understated, category badges have no icon, and technology tags use the full hover target", () => {
     const project = data.projects[0];
     const details = renderProjectDetails(project);

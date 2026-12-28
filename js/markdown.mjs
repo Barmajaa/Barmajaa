@@ -56,7 +56,7 @@ function renderInline(text, baseUrl) {
         .replace(/!\[([^\]]*)\]\((\S+?)(?:\s+"([^"]*)")?\)/g, (match, alt, source, title = "") => {
             const url = safeUrl(source, baseUrl, false);
             if (!url) return match;
-            return protect(`<img src="${escapeHtml(url)}" alt="${alt}"${title ? ` title="${title}"` : ""} loading="lazy">`);
+            return protect(`<img src="${escapeHtml(url)}" alt="${alt}"${title ? ` title="${title}"` : ""} loading="eager">`);
         })
         .replace(/\[([^\]]+)\]\((\S+?)(?:\s+"([^"]*)")?\)/g, (match, label, destination, title = "") => {
             const url = safeUrl(destination, baseUrl);

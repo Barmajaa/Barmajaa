@@ -17,6 +17,12 @@
 المشروع موقع ثابت ولا يحتاج إلى عملية بناء. من مجلد المشروع، شغّل خادماً محلياً:
 
 ```powershell
+Copy-Item .env.example .env
+```
+
+املأ `TELEGRAM_BOT_TOKEN` و`YOUTUBE_API_KEY` في `.env`، ثم شغّل خادم أعداد الجمهور:
+
+```powershell
 node --env-file=.env scripts\audience-server.mjs
 ```
 
@@ -27,6 +33,12 @@ python -m http.server 8000
 ```
 
 ثم افتح [http://localhost:8000](http://localhost:8000) في المتصفح.
+
+يتطلب تشغيل خادم أعداد الجمهور باستخدام `--env-file` إصدار Node.js 20.6 أو أحدث. لا ترفع ملف `.env` إلى المستودع.
+
+## النشر إلى GitHub Pages
+
+في إعدادات المستودع، افتح **Settings > Pages** واجعل مصدر النشر **GitHub Actions**. بعد ذلك يؤدي كل دفع إلى فرع `main` إلى تشغيل الاختبارات ونشر ملفات الموقع تلقائياً؛ ويمكن تشغيل سير العمل يدوياً من تبويب **Actions**. لا يشمل النشر مفاتيح البيئة أو الاختبارات أو ملفات Worker.
 
 ## بنية المشروع
 
@@ -45,7 +57,7 @@ python -m http.server 8000
 
 على localhost، يجلب خادم `scripts/audience-server.mjs` الأعداد مباشرة من المنصات كلما طلبها الموقع، ويعيد الموقع الطلب كل 30 ثانية. يتطلب ذلك وجود `TELEGRAM_BOT_TOKEN` و`YOUTUBE_API_KEY` في `.env`؛ يبقى الخادم مربوطًا بجهازك ولا تُرسل المفاتيح إلى المتصفح. إذا تعذّر الخادم أو رفضت منصة الطلب، تظهر رسالة «تعذر تحديث العدد».
 
-لإعداد API مجاني على Cloudflare Workers، وتخزين الأسرار ونشره وربطه بالموقع، راجع [`audience-setup.md`](audience-setup.md). يستخدم Worker واجهة `scripts/audience-api.mjs` نفسها ويخزّن النتائج مؤقتًا.
+لإعداد API أعداد الجمهور على Cloudflare Workers أو إعادة نشره، راجع [`audience-setup.md`](audience-setup.md). يستخدم Worker واجهة `scripts/audience-api.mjs` نفسها، ويُضبط عنوانه في `js/audience-config.js`.
 
 ## إضافة منشور
 
