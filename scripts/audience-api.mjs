@@ -28,13 +28,14 @@ export async function fetchAudienceCounts(fetchImpl = globalThis.fetch, env = pr
 
     const githubUrl = "https://api.github.com/users/Barmajaa";
     const githubReadToken = env.GITHUB_READ_TOKEN?.trim();
-    const githubOptions = githubReadToken ? {
+    const githubOptions = {
         headers: {
             Accept: "application/vnd.github+json",
-            Authorization: `Bearer ${githubReadToken}`,
-            "X-GitHub-Api-Version": "2022-11-28"
+            "User-Agent": "Barmajaa-Audience-Counts",
+            "X-GitHub-Api-Version": "2022-11-28",
+            ...(githubReadToken ? {Authorization: `Bearer ${githubReadToken}`} : {})
         }
-    } : {};
+    };
     const telegramUrl = chat => `https://api.telegram.org/bot${telegramBotToken}/getChatMemberCount?chat_id=${encodeURIComponent(chat)}`;
     const youtubeUrl = new URL("https://www.googleapis.com/youtube/v3/channels");
     youtubeUrl.search = new URLSearchParams({

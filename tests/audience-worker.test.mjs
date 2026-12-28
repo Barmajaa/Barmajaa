@@ -42,6 +42,46 @@ test("serves cached counts with CORS only for the published site", async () => {
     assert.equal(fetchCount, 1);
 });
 
+test("refreshes incomplete cached counts and replaces them with complete counts", async () => {
+    const cache = createMemoryCache();
+    await cache.put(new Request(endpoint), new Response(JSON.stringify({
+        counts: {telegramChannel: 4378, telegramGroup: 347, youtube: 58}
+    })));
+    let fetchCount = 0;
+    const handler = createAudienceHandler({
+        cache,
+        fetchCounts: async () => {
+            fetchCount++;
+            return counts;
+        }
+    });
+
+    const response = await handler(new Request(endpoint));
+    const cachedResponse = await handler(new Request(endpoint));
+
+    assert.deepEqual(await response.json(), {counts});
+    assert.deepEqual(await cachedResponse.json(), {counts});
+    assert.equal(fetchCount, 1);
+});
+
+test("does not cache incomplete counts", async () => {
+    let fetchCount = 0;
+    const handler = createAudienceHandler({
+        cache: createMemoryCache(),
+        fetchCounts: async () => {
+            fetchCount++;
+            return {telegramChannel: 4378, telegramGroup: 347, youtube: 58};
+        }
+    });
+
+    const firstResponse = await handler(new Request(endpoint));
+    const secondResponse = await handler(new Request(endpoint));
+
+    assert.equal(firstResponse.headers.get("cache-control"), "no-store");
+    assert.equal(secondResponse.headers.get("cache-control"), "no-store");
+    assert.equal(fetchCount, 2);
+});
+
 test("rejects an unapproved origin without requesting platform data", async () => {
     let fetchCount = 0;
     const handler = createAudienceHandler({

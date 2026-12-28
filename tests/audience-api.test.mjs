@@ -4,10 +4,14 @@ import {fetchAudienceCounts} from "../scripts/audience-api.mjs";
 
 test("fetches audience counts from the official platform APIs", async () => {
     const requests = [];
-    const fetchImpl = async value => {
+    let githubOptions;
+    const fetchImpl = async (value, options) => {
         const url = new URL(value);
         requests.push(url);
-        if (url.hostname === "api.github.com") return {ok: true, json: async () => ({followers: 4})};
+        if (url.hostname === "api.github.com") {
+            githubOptions = options;
+            return {ok: true, json: async () => ({followers: 4})};
+        }
         if (url.hostname === "api.telegram.org") {
             const count = url.searchParams.get("chat_id") === "@Barmajaa" ? 4378 : 347;
             return {ok: true, json: async () => ({ok: true, result: count})};
@@ -27,6 +31,9 @@ test("fetches audience counts from the official platform APIs", async () => {
 
     assert.deepEqual(counts, {github: 4, telegramChannel: 4378, telegramGroup: 347, youtube: 58});
     assert.equal(requests.length, 4);
+    assert.equal(githubOptions.headers["User-Agent"], "Barmajaa-Audience-Counts");
+    assert.equal(githubOptions.headers.Accept, "application/vnd.github+json");
+    assert.equal(githubOptions.headers["X-GitHub-Api-Version"], "2022-11-28");
 });
 
 test("keeps counts from available platforms when GitHub is unavailable", async () => {
