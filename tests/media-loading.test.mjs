@@ -47,28 +47,23 @@ test("project image loading indicator pulses three theme-colored rectangular blo
     assert.doesNotMatch(componentStyles, /rgba\(205, 176, 112|#e2c47d|#eadbb5/);
 });
 
-test("project image loading indicators remain visible briefly after load or error", async () => {
+test("project image loading indicators disappear immediately after load or error", () => {
     const loadedImage = createImage();
     const failedImage = createImage();
     const container = {querySelectorAll: () => [loadedImage, failedImage]};
 
-    initializeProjectMediaLoading(container, {minimumDisplayMs: 20});
+    initializeProjectMediaLoading(container);
     loadedImage.listeners.get("load")();
     failedImage.listeners.get("error")();
 
-    assert.equal(loadedImage.stage.classes.has("is-loading"), true);
-    assert.equal(failedImage.stage.classes.has("is-loading"), true);
-    await new Promise(resolve => setTimeout(resolve, 30));
     assert.equal(loadedImage.stage.classes.has("is-loading"), false);
     assert.equal(failedImage.stage.classes.has("is-loading"), false);
 });
 
-test("cached project images show the simulated loading indicator before it disappears", async () => {
+test("cached project images do not show the loading indicator", () => {
     const cachedImage = createImage(true);
 
-    initializeProjectMediaLoading({querySelectorAll: () => [cachedImage]}, {minimumDisplayMs: 20});
+    initializeProjectMediaLoading({querySelectorAll: () => [cachedImage]});
 
-    assert.equal(cachedImage.stage.classes.has("is-loading"), true);
-    await new Promise(resolve => setTimeout(resolve, 30));
     assert.equal(cachedImage.stage.classes.has("is-loading"), false);
 });
