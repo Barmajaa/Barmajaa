@@ -9,6 +9,8 @@ const theme = await readFile(new URL("../js/theme.js", import.meta.url), "utf8")
 const baseStyles = await readFile(new URL("../css/base.css", import.meta.url), "utf8");
 const data = await readFile(new URL("../js/data.js", import.meta.url), "utf8");
 const ui = await readFile(new URL("../js/ui.js", import.meta.url), "utf8");
+const projectDetails = await readFile(new URL("../js/project-details.js", import.meta.url), "utf8");
+const markdown = await readFile(new URL("../js/markdown.mjs", import.meta.url), "utf8");
 
 test("critical page assets are discovered without chained stylesheet imports", () => {
     for (const stylesheet of ["base", "layout", "components", "responsive"]) {
@@ -33,7 +35,13 @@ test("hidden sections are rendered only when they are first visited", () => {
     assert.doesNotMatch(app, /renderProjects\(\);\s*renderTeam\(\);\s*renderSkills\(\);/);
 });
 
-test("project preview uses a compressed format and deferred image decoding", () => {
+test("all project media is requested immediately while image decoding stays asynchronous", () => {
     assert.match(data, /src: "images\/mma\/munazzim-meem-alef-preview\.webp"/);
-    assert.match(ui, /loading="lazy" decoding="async"/);
+    assert.match(ui, /loading="eager" decoding="async" data-project-image/);
+    assert.match(ui, /preload="auto"/);
+    assert.doesNotMatch(ui, /loading="lazy"|preload="none"/);
+    assert.match(projectDetails, /loading="eager"/);
+    assert.match(projectDetails, /preload="auto"/);
+    assert.doesNotMatch(projectDetails, /loading="lazy"|preload="metadata"/);
+    assert.match(markdown, /loading="eager"/);
 });

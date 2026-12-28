@@ -2,6 +2,7 @@ import {data} from './data.js';
 import {applyTheme, restoreThemeFromStorage} from './theme.js';
 import {closeSkill, openSkill, initializeSkillPreviews} from './ui.js';
 import {getProjectStatusLabel, getProjectStatusStageKey, getProjectStatusTooltipId, renderProjectStatusContent} from './project-status.js';
+import {initializeProjectMediaLoading} from './media-loading.js';
 
 export function findProjectById(projectId) {
     return [...data.projects, ...data.contributedProjects].find(project => project.id === projectId) || null;
@@ -88,10 +89,13 @@ export function renderProjectDetails(project) {
         const source = escapeHtml(getMediaSource(item.src));
         const alt = escapeHtml(item.alt || project.title || "وسائط المشروع");
         const caption = item.type === "video" && item.caption && !isHero ? `<figcaption>${escapeHtml(item.caption)}</figcaption>` : "";
+        const isImage = item.type === "image";
         const content = item.type === "video"
-            ? `<video controls preload="metadata"${item.poster ? ` poster="${escapeHtml(getMediaSource(item.poster))}"` : ""} aria-label="${alt}"><source src="${source}"/>متصفحك لا يدعم تشغيل الفيديو.</video>`
-            : `<img${isHero ? ' class="project-preview-image"' : ""} src="${source}" alt="${alt}" loading="${isHero ? "eager" : "lazy"}" decoding="async"${isHero ? " fetchpriority=\"high\"" : ""}/>`;
-        return `<figure${isHero ? ' class="project-preview-stage"' : ""}>${content}${caption}</figure>`;
+            ? `<video controls preload="auto"${item.poster ? ` poster="${escapeHtml(getMediaSource(item.poster))}"` : ""} aria-label="${alt}"><source src="${source}"/>متصفحك لا يدعم تشغيل الفيديو.</video>`
+            : `<img${isHero ? ' class="project-preview-image"' : ""} src="${source}" alt="${alt}" loading="eager" decoding="async"${isHero ? " fetchpriority=\"high\"" : ""} data-project-media-image/>`;
+        const stageClasses = [isImage && "project-media-image-stage is-loading", isHero && "project-preview-stage"].filter(Boolean).join(" ");
+        const loadingIndicator = isImage ? '<span class="project-media-loading" role="status" aria-label="جارٍ تحميل الصورة"><span class="project-media-loading-label">جارٍ تحميل الصورة</span><span class="project-media-loading-blocks" aria-hidden="true"><span class="project-media-loading-block"></span><span class="project-media-loading-block"></span><span class="project-media-loading-block"></span></span></span>' : "";
+        return `<figure${stageClasses ? ` class="${stageClasses}"` : ""}>${content}${loadingIndicator}${caption}</figure>`;
     };
 
     return `
@@ -247,6 +251,7 @@ if (typeof document !== "undefined") {
 
     if (project) {
         details.innerHTML = renderProjectDetails(project);
+        initializeProjectMediaLoading(details);
         details.querySelectorAll(".technology-tag").forEach(button => {
             button.addEventListener("click", () => openSkill(button.dataset.technology, button));
         });

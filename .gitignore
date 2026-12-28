@@ -1,4 +1,5 @@
 .idea
+.wrangler/
 .env
 .env.*
 !.env.example
