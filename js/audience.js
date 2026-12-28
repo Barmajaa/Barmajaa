@@ -1,9 +1,7 @@
 import {toEasternNumber} from "./utils.js";
 import {AUDIENCE_API_URL} from "./audience-config.js";
 
-const REFRESH_INTERVAL = 30_000;
 const LOCAL_AUDIENCE_API_URL = "http://127.0.0.1:3001/counts";
-let pollingTimer;
 let refreshInProgress;
 
 function getAudienceApiUrl() {
@@ -13,22 +11,31 @@ function getAudienceApiUrl() {
 }
 
 async function loadCounts(url) {
-    const response = await fetch(url);
+    const response = await fetch(url, {cache: "no-store"});
     if (!response.ok) throw new Error("Audience counts are unavailable.");
     const {counts} = await response.json();
     if (!counts || typeof counts !== "object") throw new Error("Audience counts are invalid.");
     return counts;
 }
 
+function isValidCount(count) {
+    return Number.isSafeInteger(count) && count >= 0;
+}
+
+function renderCount(element, count) {
+    const formattedCount = toEasternNumber(count.toLocaleString("en-US")).replace(/,/g, "٬");
+    element.textContent = `${formattedCount} ${element.dataset.audienceLabel}`;
+}
+
 function renderCounts(elements, counts) {
     elements.forEach(element => {
-        const count = counts[element.dataset.audienceCount];
-        if (!Number.isSafeInteger(count) || count < 0) {
-            element.textContent = "غير متاح حاليًا";
+        const id = element.dataset.audienceCount;
+        const count = counts[id];
+        if (isValidCount(count)) {
+            renderCount(element, count);
             return;
         }
-        const formattedCount = toEasternNumber(count.toLocaleString("en-US")).replace(/,/g, "٬");
-        element.textContent = `${formattedCount} ${element.dataset.audienceLabel}`;
+        element.textContent = "غير متاح حاليًا";
     });
 }
 
@@ -53,10 +60,6 @@ export function refreshAudienceCounts(apiUrl = getAudienceApiUrl()) {
     return refreshInProgress;
 }
 
-export function startAudienceCountPolling() {
-    if (pollingTimer) return;
-    const apiUrl = getAudienceApiUrl();
-    void refreshAudienceCounts(apiUrl);
-    if (!apiUrl) return;
-    pollingTimer = setInterval(() => void refreshAudienceCounts(apiUrl), REFRESH_INTERVAL);
+export function initializeAudienceCounts(apiUrl = getAudienceApiUrl()) {
+    return refreshAudienceCounts(apiUrl);
 }

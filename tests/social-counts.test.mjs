@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {renderContacts} from "../js/ui.js";
-import {refreshAudienceCounts} from "../js/audience.js";
+import {initializeAudienceCounts, refreshAudienceCounts} from "../js/audience.js";
 
 test("renders live audience-count placeholders beside public social links", () => {
     const container = {innerHTML: ""};
@@ -38,7 +38,7 @@ test("renders audience counts fetched from the configured API", async () => {
     globalThis.document = {querySelectorAll: () => elements};
     globalThis.fetch = async (url, options) => {
         assert.equal(url, "https://audience-api.example.com/counts");
-        assert.equal(options, undefined);
+        assert.deepEqual(options, {cache: "no-store"});
         return {ok: true, json: async () => ({counts: {github: 7890}})};
     };
 
@@ -55,6 +55,97 @@ test("renders audience counts fetched from the configured API", async () => {
     }
 });
 
+test("initializes audience counts without scheduling automatic refreshes", async () => {
+    const originalDocument = globalThis.document;
+    const originalFetch = globalThis.fetch;
+    const originalSetInterval = globalThis.setInterval;
+    const element = {dataset: {audienceCount: "github", audienceLabel: "متابع"}, textContent: "جارٍ تحميل العدد..."};
+    let requestCount = 0;
+    globalThis.document = {querySelectorAll: () => [element]};
+    globalThis.fetch = async (url, options) => {
+        requestCount++;
+        assert.equal(url, "https://audience-api.example.com/counts");
+        assert.deepEqual(options, {cache: "no-store"});
+        return {ok: true, json: async () => ({counts: {github: 7890}})};
+    };
+    globalThis.setInterval = () => assert.fail("Audience counts must not refresh automatically");
+
+    try {
+        await initializeAudienceCounts("https://audience-api.example.com/counts");
+        assert.equal(requestCount, 1);
+        assert.equal(element.textContent, "٧٬٨٩٠ متابع");
+    } finally {
+        if (originalDocument === undefined) delete globalThis.document;
+        else globalThis.document = originalDocument;
+        if (originalFetch === undefined) delete globalThis.fetch;
+        else globalThis.fetch = originalFetch;
+        if (originalSetInterval === undefined) delete globalThis.setInterval;
+        else globalThis.setInterval = originalSetInterval;
+    }
+});
+
+test("does not show previously stored counts while fresh counts are loading", async () => {
+    const originalDocument = globalThis.document;
+    const originalFetch = globalThis.fetch;
+    const originalWindow = Object.getOwnPropertyDescriptor(globalThis, "window");
+    const elements = [
+        {dataset: {audienceCount: "github", audienceLabel: "متابع"}, textContent: "جارٍ تحميل العدد..."},
+        {dataset: {audienceCount: "telegramChannel", audienceLabel: "مشترك"}, textContent: "جارٍ تحميل العدد..."},
+        {dataset: {audienceCount: "telegramGroup", audienceLabel: "عضو"}, textContent: "جارٍ تحميل العدد..."},
+        {dataset: {audienceCount: "youtube", audienceLabel: "مشترك"}, textContent: "جارٍ تحميل العدد..."}
+    ];
+    Object.defineProperty(globalThis, "window", {configurable: true, value: {
+        localStorage: {
+            getItem: () => JSON.stringify({count: 111, updatedAt: Date.now()}),
+            setItem: () => assert.fail("Audience counts must not be cached")
+        }
+    }});
+    globalThis.document = {querySelectorAll: () => elements};
+    let resolveRefresh;
+    globalThis.fetch = (url, options) => {
+        assert.equal(url, "https://audience-api.example.com/counts");
+        assert.deepEqual(options, {cache: "no-store"});
+        return new Promise(resolve => {
+            resolveRefresh = resolve;
+        });
+    };
+
+    try {
+        const refresh = refreshAudienceCounts("https://audience-api.example.com/counts");
+        await Promise.resolve();
+        assert.deepEqual(elements.map(element => element.textContent), Array(4).fill("جارٍ تحميل العدد..."));
+        resolveRefresh({ok: true, json: async () => ({counts: {
+            github: 7890,
+            telegramChannel: 4379,
+            telegramGroup: 348,
+            youtube: 59
+        }})});
+        await refresh;
+        assert.deepEqual(elements.map(element => element.textContent), [
+            "٧٬٨٩٠ متابع",
+            "٤٬٣٧٩ مشترك",
+            "٣٤٨ عضو",
+            "٥٩ مشترك"
+        ]);
+
+        elements.forEach(element => {
+            element.textContent = "جارٍ تحميل العدد...";
+        });
+        globalThis.fetch = async () => {
+            throw new Error("Temporary API failure");
+        };
+        await refreshAudienceCounts("https://audience-api.example.com/counts");
+        assert.deepEqual(elements.map(element => element.textContent), Array(4).fill("تعذر تحديث العدد"));
+    } finally {
+        if (originalDocument === undefined) delete globalThis.document;
+        else globalThis.document = originalDocument;
+        if (originalFetch === undefined) delete globalThis.fetch;
+        else globalThis.fetch = originalFetch;
+        if (originalWindow === undefined) delete globalThis.window;
+        else Object.defineProperty(globalThis, "window", originalWindow);
+    }
+});
+
 test("uses the configured API endpoint for audience counts", async () => {
     const originalDocument = globalThis.document;
     const originalFetch = globalThis.fetch;
@@ -64,7 +155,7 @@ test("uses the configured API endpoint for audience counts", async () => {
     globalThis.document = {querySelectorAll: () => elements};
     globalThis.fetch = async (url, options) => {
         assert.equal(url, "https://barmajaa-audience-api.barmajaa.workers.dev/counts");
-        assert.equal(options, undefined);
+        assert.deepEqual(options, {cache: "no-store"});
         return {ok: true, json: async () => ({counts: {github: 7890}, updatedAt: "2026-12-28T00:00:00.000Z"})};
     };
 
