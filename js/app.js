@@ -4,7 +4,7 @@ import {applyTheme, restoreThemeFromStorage} from './theme.js';
 import {renderStats, renderProjects, renderTeam, renderSkills, renderContacts, closeCV, closeSkill, renderHomeAnalysis, initializeSkillPreviews} from './ui.js';
 import {gotoSection} from './navigation.js';
 import {typeHero} from './animation.js';
-import {startAudienceCountPolling} from './audience.js';
+import {initializeAudienceCounts} from './audience.js';
 
 const renderedSections = new Set();
 let postsInitializationPromise = null;
@@ -35,7 +35,7 @@ function initializeSection(name) {
         skills: renderSkills,
         contact() {
             renderContacts();
-            startAudienceCountPolling();
+            void initializeAudienceCounts();
         }
     };
     const render = renderers[name];

@@ -17,13 +17,31 @@ function createMemoryCache() {
     };
 }
 
-test("serves cached counts with CORS only for the published site", async () => {
+test("fetches fresh counts on every request instead of serving cached counts", async () => {
+    const storedCache = createMemoryCache();
+    await storedCache.put(new Request(endpoint), new Response(JSON.stringify({counts: {
+        github: 3,
+        telegramChannel: 4377,
+        telegramGroup: 346,
+        youtube: 57
+    }})));
+    let cacheAccessCount = 0;
+    const cache = {
+        async match(request) {
+            cacheAccessCount++;
+            return storedCache.match(request);
+        },
+        async put(request, response) {
+            cacheAccessCount++;
+            return storedCache.put(request, response);
+        }
+    };
     let fetchCount = 0;
     const handler = createAudienceHandler({
-        cache: createMemoryCache(),
+        cache,
         fetchCounts: async () => {
             fetchCount++;
-            return counts;
+            return {...counts, github: counts.github + fetchCount};
         }
     });
 
@@ -36,32 +54,12 @@ test("serves cached counts with CORS only for the published site", async () => {
 
     assert.equal(firstResponse.status, 200);
     assert.equal(firstResponse.headers.get("access-control-allow-origin"), "https://barmajaa.github.io");
-    assert.equal(firstResponse.headers.get("cache-control"), "public, max-age=300");
-    assert.deepEqual(await firstResponse.json(), {counts});
-    assert.deepEqual(await secondResponse.json(), {counts});
-    assert.equal(fetchCount, 1);
-});
-
-test("refreshes incomplete cached counts and replaces them with complete counts", async () => {
-    const cache = createMemoryCache();
-    await cache.put(new Request(endpoint), new Response(JSON.stringify({
-        counts: {telegramChannel: 4378, telegramGroup: 347, youtube: 58}
-    })));
-    let fetchCount = 0;
-    const handler = createAudienceHandler({
-        cache,
-        fetchCounts: async () => {
-            fetchCount++;
-            return counts;
-        }
-    });
-
-    const response = await handler(new Request(endpoint));
-    const cachedResponse = await handler(new Request(endpoint));
-
-    assert.deepEqual(await response.json(), {counts});
-    assert.deepEqual(await cachedResponse.json(), {counts});
-    assert.equal(fetchCount, 1);
+    assert.equal(firstResponse.headers.get("cache-control"), "no-store");
+    assert.equal(secondResponse.headers.get("cache-control"), "no-store");
+    assert.deepEqual(await firstResponse.json(), {counts: {...counts, github: 5}});
+    assert.deepEqual(await secondResponse.json(), {counts: {...counts, github: 6}});
+    assert.equal(fetchCount, 2);
+    assert.equal(cacheAccessCount, 0);
 });
 
 test("does not cache incomplete counts", async () => {
