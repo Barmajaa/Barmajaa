@@ -11,15 +11,16 @@ export function toEasternNumber(value) {
 
 const localizableAttributes = ["aria-label", "aria-valuetext", "placeholder", "title", "alt"];
 const excludedNumeralSelector = "script, style, code, pre, kbd, samp";
+const westernNumeralSelector = "[data-technology], .cv-tech-tag, .skill-modal-content";
 
 function localizeTextNode(node) {
-    if (node.parentElement?.closest(excludedNumeralSelector)) return;
+    if (node.parentElement?.closest(`${excludedNumeralSelector}, ${westernNumeralSelector}`)) return;
     const localized = toEasternNumber(node.nodeValue);
     if (localized !== node.nodeValue) node.nodeValue = localized;
 }
 
 function localizeAttribute(element, name) {
-    if (!localizableAttributes.includes(name)) return;
+    if (!localizableAttributes.includes(name) || element.closest(westernNumeralSelector)) return;
     const value = element.getAttribute(name);
     if (value === null) return;
     const localized = toEasternNumber(value);
