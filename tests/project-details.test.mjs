@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
 import {data} from "../js/data.js";
-import {findProjectById, getProjectDownloads, renderProjectDetails, renderProjectDownloads} from "../js/project-details.js";
+import {fetchProjectReleaseAssets, findProjectById, getProjectDownloads, getProjectReleaseApiUrl, renderProjectDetails, renderProjectDownloads} from "../js/project-details.js";
 import {getProjectStatusLabel, getProjectStatusStageKey, renderProjectStatusContent} from "../js/project-status.js";
 
 const detailsPage = await readFile(new URL("../project-details.html", import.meta.url), "utf8");
@@ -227,6 +227,7 @@ test("project details page uses the same logo mark and style as the main site", 
 
 test("project details page styles its return link to match the site navigation", () => {
     assert.match(detailsPage, /<a class="nav-btn project-details-back-link" href="index\.html#projects">العودة إلى المشاريع<\/a>/);
+    assert.ok(detailsPage.indexOf('<div class="logo">') < detailsPage.indexOf("project-details-back-link"));
     assert.match(detailStyles, /\.project-details-back-link\s*\{[^}]*background:\s*var\(--bg2\)[^}]*font-weight:\s*600/s);
     assert.match(detailStyles, /\.project-details-back-link::before\s*\{[^}]*content:\s*"↩"/s);
     assert.match(detailStyles, /\.project-details-back-link:focus-visible\s*\{[^}]*outline:/s);
@@ -248,10 +249,15 @@ test("desktop project details open a download dialog with only available release
     assert.match(details, /class="pixel-btn small-btn project-detail-download-button"[^>]*aria-haspopup="dialog"/);
     assert.match(detailsPage, /id="projectDownloadModal"[^>]*aria-hidden="true"/);
     assert.match(detailsPage, /aria-labelledby="projectDownloadModalTitle"/);
-    assert.match(projectDetailsScript, /projectDownloadOptions"\)\.innerHTML = renderProjectDownloads\(project\)/);
+    assert.match(detailsPage, /تُحدَّث روابط التنزيل المتاحة تلقائيًا من أحدث إصدار منشور/);
+    assert.match(projectDetailsScript, /downloadOptions\.innerHTML = renderProjectDownloads\(project, null, true\)/);
+    assert.match(projectDetailsScript, /fetchProjectReleaseAssets\(project\)\.then/);
     assert.deepEqual(getProjectDownloads(project), []);
-    assert.match(downloadOptions, /لا تتوفر ملفات تثبيت منشورة/);
-    assert.match(downloadOptions, /https:\/\/github\.com\/Barmajaa\/MunazzimMeemAlef\/releases/);
+    assert.match(downloadOptions, /لا توجد روابط تنزيل مباشرة/);
+    assert.match(downloadOptions, /الإصدار المرشح/);
+    assert.match(downloadOptions, /مرشح إصدار قيد التجهيز، وليس إصدارًا منشورًا/);
+    assert.match(downloadOptions, /class="project-download-release-link"[^>]*href="https:\/\/github\.com\/Barmajaa\/MunazzimMeemAlef\/releases/);
+    assert.match(downloadOptions, /GitHub Releases/);
 
     const projectWithPublishedDownloads = {
         ...project,
@@ -264,8 +270,92 @@ test("desktop project details open a download dialog with only available release
 
     assert.deepEqual(getProjectDownloads(projectWithPublishedDownloads), [{label: "Windows (MSI)", url: "https://example.com/app.msi"}]);
     assert.match(options, /Windows \(MSI\)/);
-    assert.doesNotMatch(options, /javascript:/);
-    assert.doesNotMatch(options, /لا تتوفر ملفات تثبيت منشورة/);
+    assert.match(options, /class="project-download-list"/);
+    assert.match(options, /aria-label="تنزيل Windows 11: Windows \(MSI\)"/);
+    assert.match(options, /class="project-download-option-icon" aria-hidden="true"><svg viewBox="0 0 24 24"/);
+    assert.match(options, /<strong>تنزيل ملف التثبيت<\/strong><small dir="ltr">Windows \(MSI\)<\/small>/);
+    assert.equal((options.match(/class="project-download-option"/g) || []).length, 1);
+    assert.doesNotMatch(options, /project-download-option-action/);
+    assert.doesNotMatch(options, /لا توجد روابط تنزيل مباشرة/);
+    assert.match(options, /class="project-download-release-link"/);
+    assert.match(options, /Windows 11/);
+    assert.match(detailStyles, /\.project-download-source\s*\{/);
+    assert.match(detailStyles, /\.project-download-platform-grid\s*\{/);
+    assert.match(detailStyles, /\.project-download-unavailable\s*\{/);
+    assert.match(detailStyles, /\.project-download-unavailable\s*\{[^}]*display:\s*flex;[^}]*width:\s*100%;[^}]*min-height:\s*72px;[^}]*border-top:\s*var\(--accent-border-width\) solid var\(--border\);[^}]*background:\s*linear-gradient\(110deg, var\(--bg2\), var\(--bg\)\);[^}]*color:\s*var\(--text-muted\);[^}]*cursor:\s*not-allowed;/);
+    assert.match(detailStyles, /\.project-download-option\s*\{[^}]*width:\s*100%;[^}]*min-height:\s*72px;/);
+    assert.match(detailStyles, /@media \(max-width: 600px\)[\s\S]*?\.project-download-unavailable\s*\{[^}]*min-height:\s*68px;/);
+    assert.match(detailStyles, /\.project-download-option\s*\{[^}]*border-top:\s*var\(--accent-border-width\) solid var\(--accent\);[^}]*background:\s*var\(--bg2\);[^}]*box-shadow:\s*0 2px 8px rgba\(0, 0, 0, 0\.2\);/);
+    assert.match(detailStyles, /\.project-download-option:hover\s*\{[^}]*box-shadow:\s*0 0 0 2px var\(--accent\), 0 4px 16px rgba\(0, 0, 0, 0\.4\);[^}]*transform:\s*translateY\(-2px\);/);
+    assert.match(detailStyles, /\.project-download-option:active\s*\{[^}]*transform:\s*translateY\(0\);/);
+    assert.match(detailStyles, /\.project-download-option-icon\s*\{[^}]*color:\s*var\(--accent-light\);/);
+    assert.match(detailStyles, /\.project-download-option-icon svg\s*\{[^}]*stroke:\s*currentColor;/);
+    assert.doesNotMatch(detailStyles, /\.project-download-option-action/);
+    assert.match(detailStyles, /\.project-download-modal-content\s*\{[^}]*max-width:\s*680px;[^}]*width:\s*min\(100%,\s*680px\);/);
+    assert.match(detailStyles, /\.project-download-modal-content\s*\{[^}]*direction:\s*ltr;/);
+    assert.match(detailStyles, /\.project-download-modal-content > :not\(\.modal-close\)\s*\{[^}]*direction:\s*rtl;/);
+    assert.match(detailStyles, /\.project-download-platform-group\s*\{[^}]*padding:\s*0;[^}]*border:\s*0;/);
+    assert.match(detailStyles, /\.project-detail-section-heading h2\s*\{[^}]*scroll-margin-top:\s*110px;/);
+    assert.match(detailStyles, /@media \(max-width: 700px\)[\s\S]*?\.project-detail-section-heading h2\s*\{[^}]*scroll-margin-top:\s*180px;/);
+    assert.match(detailStyles, /\.project-download-option\s*\{[^}]*flex-direction:\s*row-reverse;/);
+    assert.doesNotMatch(detailStyles, /\.project-download-modal-content \.modal-close\s*\{/);
+    assert.match(detailStyles, /\.project-detail-download-button:active\s*\{/);
+    assert.match(detailStyles, /@media \(max-width: 600px\)[\s\S]*?\.project-download-option\s*\{[^}]*min-height:\s*68px;/);
+    assert.match(detailStyles, /@media \(max-width: 600px\)[\s\S]*?\.project-detail-hero-actions \.project-detail-download-button\s*\{[^}]*width:\s*100%;/);
+    assert.match(detailStyles, /\.project-download-release-link:focus-visible/);
+    assert.match(detailStyles, /@media \(prefers-reduced-motion: reduce\)[\s\S]*?\.project-download-release-link\s*\{/);
+    assert.match(detailStyles, /@media \(prefers-reduced-motion: reduce\)[\s\S]*?\.project-download-release-link:hover[\s\S]*?transform:\s*none/);
+    assert.match(detailStyles, /@media \(prefers-reduced-motion: reduce\)[\s\S]*?\.project-download-option:active[\s\S]*?transform:\s*none/);
+});
+
+test("GitHub release assets are grouped into Windows, Linux, and Android download choices", () => {
+    const project = data.projects.find(item => item.id === "munazzim-meem-alef");
+    const releaseAssets = [
+        {name: "Munazzim-1.0.0-windows-x64.msi", browser_download_url: "https://github.com/Barmajaa/MunazzimMeemAlef/releases/download/v1.0.0/Munazzim-1.0.0-windows-x64.msi"},
+        {name: "Munazzim-1.0.0-linux-x64.deb", browser_download_url: "https://github.com/Barmajaa/MunazzimMeemAlef/releases/download/v1.0.0/Munazzim-1.0.0-linux-x64.deb"},
+        {name: "Munazzim-1.0.0-linux-aarch64.rpm", browser_download_url: "https://github.com/Barmajaa/MunazzimMeemAlef/releases/download/v1.0.0/Munazzim-1.0.0-linux-aarch64.rpm"},
+        {name: "Munazzim-1.0.0-android.apk", browser_download_url: "https://github.com/Barmajaa/MunazzimMeemAlef/releases/download/v1.0.0/Munazzim-1.0.0-android.apk"},
+        {name: "Munazzim-1.0.0-ios.ipa", browser_download_url: "https://github.com/Barmajaa/MunazzimMeemAlef/releases/download/v1.0.0/Munazzim-1.0.0-ios.ipa"}
+    ];
+    const options = renderProjectDownloads(project, releaseAssets);
+
+    assert.match(options, /Windows 11/);
+    assert.match(options, /Linux/);
+    assert.match(options, /Munazzim-1\.0\.0-linux-x64\.deb/);
+    assert.match(options, /Munazzim-1\.0\.0-linux-aarch64\.rpm/);
+    assert.match(options, /Android/);
+    assert.doesNotMatch(options, /ios|iOS|\.ipa/i);
+    assert.match(options, /class="project-download-release-link"/);
+});
+
+test("missing release platforms are marked unavailable without showing iOS", () => {
+    const project = data.projects.find(item => item.id === "munazzim-meem-alef");
+    const options = renderProjectDownloads(project, []);
+
+    assert.match(options, /Windows 11/);
+    assert.match(options, /Linux/);
+    assert.match(options, /Android/);
+    assert.match(options, /غير متوفر حاليًا/);
+    assert.match(options, /<button type="button" class="project-download-unavailable" disabled>/);
+    assert.doesNotMatch(options, /iOS|iPhone|iPad/);
+});
+
+test("GitHub release lookup uses the configured repository and handles unavailable responses", async () => {
+    const project = data.projects.find(item => item.id === "munazzim-meem-alef");
+    let requestedUrl = "";
+    let requestedHeaders = null;
+    const assets = [{name: "Munazzim-android.apk", browser_download_url: "https://github.com/Barmajaa/MunazzimMeemAlef/releases/download/v1/Munazzim-android.apk"}];
+
+    assert.equal(getProjectReleaseApiUrl(project), "https://api.github.com/repos/Barmajaa/MunazzimMeemAlef/releases/latest");
+    assert.equal(getProjectReleaseApiUrl({...project, releasesLink: "https://example.com/releases"}), "");
+    assert.deepEqual(await fetchProjectReleaseAssets(project, async (url, options) => {
+        requestedUrl = url;
+        requestedHeaders = options.headers;
+        return {ok: true, json: async () => ({assets})};
+    }), assets);
+    assert.equal(requestedUrl, getProjectReleaseApiUrl(project));
+    assert.equal(requestedHeaders.Accept, "application/vnd.github+json");
+    assert.deepEqual(await fetchProjectReleaseAssets(project, async () => ({ok: false})), []);
 });
 
 test("project details escape text and media attributes", () => {

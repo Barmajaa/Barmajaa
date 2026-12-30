@@ -79,16 +79,117 @@ export function getProjectDownloads(project) {
     }).filter(Boolean);
 }
 
-export function renderProjectDownloads(project) {
-    const downloads = getProjectDownloads(project);
-    if (downloads.length) {
-        return `<ul class="project-download-list" aria-label="خيارات تنزيل التطبيق">${downloads.map(option => `
-            <li><a class="project-download-option" href="${escapeHtml(option.url)}" download><span>${escapeHtml(option.label)}</span><span class="project-download-option-action" aria-hidden="true">تنزيل ↓</span></a></li>
-        `).join("")}</ul>`;
-    }
-
+export function getProjectReleaseApiUrl(project) {
     const releasesLink = getExternalUrl(project?.releasesLink);
-    return `<p class="project-download-empty">لا تتوفر ملفات تثبيت منشورة لهذا المشروع حاليًا.${releasesLink ? ` <a href="${escapeHtml(releasesLink)}" target="_blank" rel="noopener noreferrer">عرض الإصدارات</a>` : ""}</p>`;
+    if (!releasesLink) return "";
+
+    try {
+        const url = new URL(releasesLink);
+        const match = url.hostname === "github.com" && url.pathname.match(/^\/([^/]+)\/([^/]+)\/releases\/?$/);
+        if (!match) return "";
+        return `https://api.github.com/repos/${encodeURIComponent(match[1])}/${encodeURIComponent(match[2])}/releases/latest`;
+    } catch {
+        return "";
+    }
+}
+
+export async function fetchProjectReleaseAssets(project, fetchImplementation = globalThis.fetch) {
+    const apiUrl = getProjectReleaseApiUrl(project);
+    if (!apiUrl || typeof fetchImplementation !== "function") return [];
+
+    try {
+        const response = await fetchImplementation(apiUrl, {headers: {Accept: "application/vnd.github+json"}});
+        if (!response?.ok) return [];
+        const release = await response.json();
+        return Array.isArray(release?.assets) ? release.assets : [];
+    } catch {
+        return [];
+    }
+}
+
+function getDownloadPlatform(option) {
+    const value = `${option.label} ${option.url}`.toLowerCase();
+    if (/android|\.apk(?:$|[?#])/.test(value)) return "android";
+    if (/windows?|win(?:32|64|x64|arm64)|\.(?:msi|exe|msix(?:bundle)?)(?:$|[?#])/.test(value)) return "windows";
+    if (/linux|\.(?:deb|rpm|appimage|flatpak(?:ref|bundle)?)(?:$|[?#])/.test(value)) return "linux";
+    return "";
+}
+
+function getDownloadOptions(project, releaseAssets) {
+    const releaseDownloads = Array.isArray(releaseAssets) ? releaseAssets.map(asset => ({
+        label: typeof asset?.name === "string" ? asset.name.trim() : "",
+        url: getExternalUrl(asset?.browser_download_url)
+    })).filter(option => option.label && option.url && getDownloadPlatform(option)) : [];
+    const downloads = releaseDownloads.length ? releaseDownloads : getProjectDownloads(project);
+    return downloads.map(option => ({...option, platform: getDownloadPlatform(option)})).filter(option => option.platform);
+}
+
+function renderDownloadList(downloads, platformLabel, isLoading) {
+    if (!downloads.length) return `<button type="button" class="project-download-unavailable" disabled>${isLoading ? "جارٍ التحقق من الإصدار..." : "غير متوفر حاليًا"}</button>`;
+    return `<ul class="project-download-list" aria-label="خيارات تنزيل ${escapeHtml(platformLabel)}">${downloads.map(option => `
+        <li><a class="project-download-option" href="${escapeHtml(option.url)}" aria-label="تنزيل ${escapeHtml(platformLabel)}: ${escapeHtml(option.label)}" download><span class="project-download-option-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 3v11m0 0 4-4m-4 4-4-4M5 17v3h14v-3"/></svg></span><span class="project-download-option-details"><strong>تنزيل ملف التثبيت</strong><small dir="ltr">${escapeHtml(option.label)}</small></span></a></li>
+    `).join("")}</ul>`;
+}
+
+export function renderProjectDownloads(project, releaseAssets = null, isLoading = false) {
+    const downloads = getDownloadOptions(project, releaseAssets);
+    const windowsDownloads = downloads.filter(option => option.platform === "windows");
+    const linuxDownloads = downloads.filter(option => option.platform === "linux");
+    const androidDownloads = downloads.filter(option => option.platform === "android");
+    const releasesLink = getExternalUrl(project?.releasesLink);
+    const releaseInfo = project?.releaseInfo && typeof project.releaseInfo === "object" ? project.releaseInfo : {};
+    const directDownloads = downloads.length || isLoading ? "" : `
+        <div class="project-download-empty" role="status">
+            <span class="project-download-empty-mark" aria-hidden="true">i</span>
+            <div>
+                <strong>لا توجد روابط تنزيل مباشرة مضافة هنا.</strong>
+                ${releaseInfo.version ? `<span class="project-download-version">الإصدار المرشح <bdi dir="ltr">${escapeHtml(releaseInfo.version)}</bdi></span>` : ""}
+                ${releaseInfo.status ? `<p>${escapeHtml(releaseInfo.status)}</p>` : ""}
+            </div>
+        </div>
+    `;
+    const releaseSource = releasesLink ? `
+        <section class="project-download-source" aria-labelledby="projectDownloadSourceTitle">
+            <div class="project-download-source-heading">
+                <div>
+                    <h3 id="projectDownloadSourceTitle">GitHub Releases</h3>
+                    <p>الإصدارات الرسمية وملفات التثبيت الخاصة بالمشروع.</p>
+                </div>
+            </div>
+            <a class="project-download-release-link" href="${escapeHtml(releasesLink)}" target="_blank" rel="noopener noreferrer">
+                <span>عرض الإصدارات على GitHub</span><span aria-hidden="true">↗</span>
+            </a>
+        </section>
+    ` : "";
+
+    return `<div class="project-download-panel">
+        ${releaseSource}
+        <section class="project-download-platforms" aria-label="خيارات تنزيل التطبيق حسب المنصة">
+            <section class="project-download-platform-section" aria-labelledby="projectDownloadDesktopTitle">
+                <h3 id="projectDownloadDesktopTitle">سطح المكتب</h3>
+                <div class="project-download-platform-grid">
+                    <section class="project-download-platform-group" aria-labelledby="projectDownloadWindowsTitle">
+                        <h4 id="projectDownloadWindowsTitle">Windows 11</h4>
+                        ${renderDownloadList(windowsDownloads, "Windows 11", isLoading)}
+                    </section>
+                    <section class="project-download-platform-group" aria-labelledby="projectDownloadLinuxTitle">
+                        <h4 id="projectDownloadLinuxTitle">Linux</h4>
+                        ${renderDownloadList(linuxDownloads, "Linux", isLoading)}
+                    </section>
+                </div>
+            </section>
+            <section class="project-download-platform-section" aria-labelledby="projectDownloadMobileTitle">
+                <h3 id="projectDownloadMobileTitle">الموبايل</h3>
+                <div class="project-download-platform-grid project-download-mobile-grid">
+                    <section class="project-download-platform-group" aria-labelledby="projectDownloadAndroidTitle">
+                        <h4 id="projectDownloadAndroidTitle">Android</h4>
+                        ${renderDownloadList(androidDownloads, "Android", isLoading)}
+                    </section>
+                </div>
+            </section>
+        </section>
+        ${directDownloads}
+    </div>`;
 }
 
 export function renderProjectDetails(project) {
@@ -147,7 +248,7 @@ export function renderProjectDetails(project) {
                     ${links.length || features.length || downloads.length || project.category === "Desktop" ? `
                         <div class="project-detail-hero-actions">
                             ${links.map((link, index) => `<a class="pixel-btn small-btn${index === 0 ? " project-detail-primary-link" : ""}" href="${escapeHtml(link.href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(link.actionLabel || link.label)}</a>`).join("")}
-                            ${project.category === "Desktop" || downloads.length ? '<button type="button" class="pixel-btn small-btn project-detail-download-button" aria-haspopup="dialog" aria-controls="projectDownloadModal">تنزيل التطبيق <span aria-hidden="true">↓</span></button>' : ""}
+                            ${project.category === "Desktop" || downloads.length ? '<button type="button" class="pixel-btn small-btn project-detail-download-button" aria-haspopup="dialog" aria-controls="projectDownloadModal">تنزيل التطبيق <span aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 3v11m0 0 4-4m-4 4-4-4M5 17v4h14v-4"/></svg></span></button>' : ""}
                             ${features.length ? '<a class="project-detail-explore" href="#projectFeaturesTitle">اكتشف المميزات <span aria-hidden="true">↓</span></a>' : ""}
                         </div>
                     ` : ""}
@@ -253,6 +354,7 @@ if (typeof document !== "undefined") {
     const skillModal = document.getElementById("skillModal");
     const downloadModal = document.getElementById("projectDownloadModal");
     let downloadModalTrigger = null;
+    let downloadLookupId = 0;
     const closeDownloadModal = () => {
         if (!downloadModal) return;
         downloadModal.classList.remove("active");
@@ -286,11 +388,19 @@ if (typeof document !== "undefined") {
         });
         details.querySelector(".project-detail-download-button")?.addEventListener("click", event => {
             if (!downloadModal) return;
-            document.getElementById("projectDownloadOptions").innerHTML = renderProjectDownloads(project);
+            const downloadOptions = document.getElementById("projectDownloadOptions");
+            const currentLookupId = ++downloadLookupId;
+            downloadOptions.innerHTML = renderProjectDownloads(project, null, true);
+            downloadOptions.setAttribute("aria-busy", "true");
             downloadModalTrigger = event.currentTarget;
             downloadModal.classList.add("active");
             downloadModal.setAttribute("aria-hidden", "false");
             document.getElementById("projectDownloadModalClose").focus();
+            fetchProjectReleaseAssets(project).then(releaseAssets => {
+                if (currentLookupId !== downloadLookupId || !downloadModal.classList.contains("active")) return;
+                downloadOptions.innerHTML = renderProjectDownloads(project, releaseAssets);
+                downloadOptions.setAttribute("aria-busy", "false");
+            });
         });
         details.hidden = false;
         applyProjectMetadata(project);
