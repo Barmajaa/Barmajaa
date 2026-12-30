@@ -36,7 +36,7 @@ test("hidden sections are rendered only when they are first visited", () => {
 });
 
 test("all project media is requested immediately while image decoding stays asynchronous", () => {
-    assert.match(data, /src: "images\/mma\/munazzim-meem-alef-preview\.webp"/);
+    assert.match(data, /src: "images\/munazzim-meem-alef\/munazzim-meem-alef-preview\.webp"/);
     assert.match(ui, /loading="eager" decoding="async" data-project-image/);
     assert.match(ui, /preload="auto"/);
     assert.doesNotMatch(ui, /loading="lazy"|preload="none"/);

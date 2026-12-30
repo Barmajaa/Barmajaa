@@ -211,7 +211,7 @@ export const data = {
             tags: ["Kotlin", "Kotlin Multiplatform", "Compose Multiplatform", "Material 3", "SQLDelight", "SQLite"],
             media: [
                 // {type: "video", src: "videos/1.mp4", poster: "images/1.png", alt: "عرض للمشروع"},
-                {type: "image", src: "images/mma/munazzim-meem-alef-preview.webp", alt: "لقطة شاشة من واجهة تطبيق مُنَظِّم مِيم أَلِف", label: "واجهة مُنَظِّم مِيم أَلِف"}
+                {type: "image", src: "images/munazzim-meem-alef/munazzim-meem-alef-preview.webp", alt: "لقطة شاشة من واجهة تطبيق مُنَظِّم مِيم أَلِف", label: "واجهة مُنَظِّم مِيم أَلِف"}
             ],
             githubLink: "https://github.com/Barmajaa/MunazzimMeemAlef"
             // websiteLink: ""

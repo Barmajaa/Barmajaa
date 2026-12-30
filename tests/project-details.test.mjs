@@ -218,7 +218,7 @@ test("MMA preview omits its visible label while keeping its accessible image des
     const project = data.projects.find(item => item.id === "munazzim-meem-alef");
     const details = renderProjectDetails(project);
 
-    assert.equal(project.media[0].src, "images/mma/munazzim-meem-alef-preview.webp");
+    assert.equal(project.media[0].src, "images/munazzim-meem-alef/munazzim-meem-alef-preview.webp");
     assert.equal(project.media[0].label, "واجهة مُنَظِّم مِيم أَلِف");
     assert.doesNotMatch(details, /class="project-detail-visual-label"/);
     assert.ok(details.includes('alt="لقطة شاشة من واجهة تطبيق مُنَظِّم مِيم أَلِف"'));
