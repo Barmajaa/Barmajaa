@@ -32,9 +32,12 @@ test("project details provide social preview images before and after JavaScript 
     const project = findProjectById("munazzim-meem-alef");
     const metadata = buildProjectMetadata(project);
     const expectedImage = new URL(project.media[0].src, metadata.url).href;
+    const expectedImageAlt = project.media[0].alt;
 
-    assert.match(detailsPage, /<meta property="og:image" content="https:\/\/barmajaa\.github\.io\/Barmajaa\/BarmajaaPreview\.png"/);
-    assert.match(detailsPage, /<meta name="twitter:image" content="https:\/\/barmajaa\.github\.io\/Barmajaa\/BarmajaaPreview\.png"/);
+    assert.ok(detailsPage.includes(`<meta property="og:image" content="${expectedImage}"/>`));
+    assert.ok(detailsPage.includes(`<meta property="og:image:alt" content="${expectedImageAlt}"/>`));
+    assert.ok(detailsPage.includes(`<meta name="twitter:image" content="${expectedImage}"/>`));
+    assert.ok(detailsPage.includes(`<meta name="twitter:image:alt" content="${expectedImageAlt}"/>`));
     assert.equal(metadata.image, expectedImage);
     assert.match(projectDetailsScript, /querySelector\('meta\[property="og:image"\]'\)\?\.setAttribute\("content", metadata\.image\)/);
     assert.match(projectDetailsScript, /querySelector\('meta\[name="twitter:image"\]'\)\?\.setAttribute\("content", metadata\.image\)/);
