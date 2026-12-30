@@ -8,6 +8,11 @@ export function findProjectById(projectId) {
     return [...data.projects, ...data.contributedProjects].find(project => project.id === projectId) || null;
 }
 
+export function buildProjectReturnUrl(project, pageUrl = "index.html") {
+    if (!project || typeof project.id !== "string" || !project.id.trim()) return `${pageUrl}#projects`;
+    return `${pageUrl}#project-${encodeURIComponent(project.id)}`;
+}
+
 export function buildProjectMetadata(project, pageUrl = "https://barmajaa.github.io/Barmajaa/project-details.html") {
     if (!project || typeof project !== "object" || typeof project.id !== "string" || !project.id.trim()) return null;
 
@@ -381,6 +386,7 @@ if (typeof document !== "undefined") {
     const loadingStatus = document.getElementById("projectDetailsStatus");
 
     if (project) {
+        document.querySelector(".project-details-back-link")?.setAttribute("href", buildProjectReturnUrl(project));
         details.innerHTML = renderProjectDetails(project);
         initializeProjectMediaLoading(details);
         details.querySelectorAll(".technology-tag").forEach(button => {

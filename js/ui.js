@@ -31,7 +31,7 @@ export function renderProjects() {
         const container = document.getElementById(containerId);
         if (!container) return;
         container.innerHTML = projects.map((project, index) => `
-        <div class="pixel-card project-card project-card-${getProjectStatusStageKey(project)}" data-delay="${index * 80}">
+        <div id="project-${encodeURIComponent(project.id)}" class="pixel-card project-card project-card-${getProjectStatusStageKey(project)}" data-delay="${index * 80}">
             <div class="proj-head">
                 <h3>${project.title}</h3>
                 <span class="proj-meta">

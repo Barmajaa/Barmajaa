@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
 import {data} from "../js/data.js";
-import {fetchProjectReleaseAssets, findProjectById, getProjectDownloads, getProjectReleaseApiUrl, renderProjectDetails, renderProjectDownloads} from "../js/project-details.js";
+import {buildProjectReturnUrl, fetchProjectReleaseAssets, findProjectById, getProjectDownloads, getProjectReleaseApiUrl, renderProjectDetails, renderProjectDownloads} from "../js/project-details.js";
 import {getProjectStatusLabel, getProjectStatusStageKey, renderProjectStatusContent} from "../js/project-status.js";
 
 const detailsPage = await readFile(new URL("../project-details.html", import.meta.url), "utf8");
@@ -15,7 +15,17 @@ const responsiveStyles = await readFile(new URL("../css/responsive.css", import.
 test("project cards provide a link to their matching details page", () => {
     assert.ok(data.projects.every(project => project.id));
     assert.match(ui, /project-details\.html\?id=\$\{encodeURIComponent\(project\.id\)\}/);
+    assert.match(ui, /id="project-\$\{encodeURIComponent\(project\.id\)\}"/);
     assert.match(ui, /تفاصيل المشروع/);
+});
+
+test("project details return link targets the exact project card", () => {
+    for (const project of [...data.projects, ...data.contributedProjects]) {
+        assert.equal(buildProjectReturnUrl(project), `index.html#project-${encodeURIComponent(project.id)}`);
+    }
+
+    assert.equal(buildProjectReturnUrl(null), "index.html#projects");
+    assert.match(projectDetailsScript, /querySelector\("\.project-details-back-link"\)\?\.setAttribute\("href", buildProjectReturnUrl\(project\)\)/);
 });
 
 test("project cards and details show the summary while details omit the visible preview label", () => {
