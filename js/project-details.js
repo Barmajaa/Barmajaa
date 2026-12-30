@@ -20,11 +20,28 @@ export function buildProjectMetadata(project, pageUrl = "https://barmajaa.github
     canonicalUrl.search = "";
     canonicalUrl.hash = "";
     canonicalUrl.searchParams.set("id", project.id);
+    const previewMedia = Array.isArray(project.media)
+        ? project.media.find(media => media?.type === "image" && getMediaSource(media.src))
+            || project.media.find(media => getMediaSource(media?.poster))
+        : null;
+    const previewSource = previewMedia?.type === "image" ? getMediaSource(previewMedia.src) : getMediaSource(previewMedia?.poster);
+    let image = "https://barmajaa.github.io/Barmajaa/BarmajaaPreview.png";
+
+    if (previewSource) {
+        try {
+            const previewUrl = new URL(previewSource, canonicalUrl);
+            if (["http:", "https:"].includes(previewUrl.protocol)) image = previewUrl.href;
+        } catch {
+            image = "https://barmajaa.github.io/Barmajaa/BarmajaaPreview.png";
+        }
+    }
 
     return {
         title: `${project.title || "مشروع"} | برمجة`,
         description: project.desc || "تفاصيل مشروع برمجي من أعمال فريق برمجة.",
-        url: canonicalUrl.href
+        url: canonicalUrl.href,
+        image,
+        imageAlt: previewMedia?.alt || `${project.title || "مشروع"} من أعمال فريق برمجة`
     };
 }
 
@@ -37,9 +54,13 @@ function applyProjectMetadata(project) {
     document.querySelector('link[rel="canonical"]')?.setAttribute("href", metadata.url);
     document.querySelector('meta[property="og:title"]')?.setAttribute("content", metadata.title);
     document.querySelector('meta[property="og:description"]')?.setAttribute("content", metadata.description);
+    document.querySelector('meta[property="og:image"]')?.setAttribute("content", metadata.image);
+    document.querySelector('meta[property="og:image:alt"]')?.setAttribute("content", metadata.imageAlt);
     document.querySelector('meta[property="og:url"]')?.setAttribute("content", metadata.url);
     document.querySelector('meta[name="twitter:title"]')?.setAttribute("content", metadata.title);
     document.querySelector('meta[name="twitter:description"]')?.setAttribute("content", metadata.description);
+    document.querySelector('meta[name="twitter:image"]')?.setAttribute("content", metadata.image);
+    document.querySelector('meta[name="twitter:image:alt"]')?.setAttribute("content", metadata.imageAlt);
 }
 
 function escapeHtml(value) {

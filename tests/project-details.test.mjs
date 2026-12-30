@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
 import {data} from "../js/data.js";
-import {buildProjectReturnUrl, fetchProjectReleaseAssets, findProjectById, getProjectDownloads, getProjectReleaseApiUrl, renderProjectDetails, renderProjectDownloads} from "../js/project-details.js";
+import {buildProjectMetadata, buildProjectReturnUrl, fetchProjectReleaseAssets, findProjectById, getProjectDownloads, getProjectReleaseApiUrl, renderProjectDetails, renderProjectDownloads} from "../js/project-details.js";
 import {getProjectStatusLabel, getProjectStatusStageKey, renderProjectStatusContent} from "../js/project-status.js";
 
 const detailsPage = await readFile(new URL("../project-details.html", import.meta.url), "utf8");
@@ -26,6 +26,18 @@ test("project details return link targets the exact project card", () => {
 
     assert.equal(buildProjectReturnUrl(null), "index.html#projects");
     assert.match(projectDetailsScript, /querySelector\("\.project-details-back-link"\)\?\.setAttribute\("href", buildProjectReturnUrl\(project\)\)/);
+});
+
+test("project details provide social preview images before and after JavaScript runs", () => {
+    const project = findProjectById("munazzim-meem-alef");
+    const metadata = buildProjectMetadata(project);
+    const expectedImage = new URL(project.media[0].src, metadata.url).href;
+
+    assert.match(detailsPage, /<meta property="og:image" content="https:\/\/barmajaa\.github\.io\/Barmajaa\/BarmajaaPreview\.png"/);
+    assert.match(detailsPage, /<meta name="twitter:image" content="https:\/\/barmajaa\.github\.io\/Barmajaa\/BarmajaaPreview\.png"/);
+    assert.equal(metadata.image, expectedImage);
+    assert.match(projectDetailsScript, /querySelector\('meta\[property="og:image"\]'\)\?\.setAttribute\("content", metadata\.image\)/);
+    assert.match(projectDetailsScript, /querySelector\('meta\[name="twitter:image"\]'\)\?\.setAttribute\("content", metadata\.image\)/);
 });
 
 test("project cards and details show the summary while details omit the visible preview label", () => {
