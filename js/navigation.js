@@ -59,7 +59,7 @@ export function gotoSection(name, scrollTarget = null) {
 export function animateSectionElements(sectionId) {
     const section = document.getElementById(sectionId);
     if (!section) return;
-    const items = section.querySelectorAll(".project-card, .team-card, .skill-card, .contact-card");
+    const items = section.querySelectorAll(".project-card, .sponsor-card, .team-card, .skill-card, .contact-card");
     items.forEach(element => {
         const delay = Number(element.getAttribute("data-delay")) || 0;
         setTimeout(() => {

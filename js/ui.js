@@ -58,6 +58,40 @@ export function renderProjects() {
     });
 }
 
+export function renderSponsors() {
+    const container = document.getElementById("sponsorsContainer");
+    if (!container) return;
+    const sponsors = Array.isArray(data.sponsors)
+        ? data.sponsors.filter(sponsor => sponsor && typeof sponsor.name === "string" && sponsor.name.trim())
+        : [];
+
+    if (!sponsors.length) {
+        container.innerHTML = `
+            <li class="pixel-card sponsor-empty" role="status">
+                <div>
+                    <h3>لا توجد جهات راعية معلنة حاليًا</h3>
+                    <p>سيُعلن عن الجهات الداعمة هنا بعد تأكيد الشراكة.</p>
+                </div>
+            </li>`;
+        return;
+    }
+
+    container.innerHTML = sponsors.map((sponsor, index) => {
+        const name = sponsor.name.trim();
+        const description = typeof sponsor.description === "string" ? sponsor.description.trim() : "";
+        const website = getSafeExternalUrl(sponsor.website);
+        return `
+            <li class="pixel-card sponsor-card" data-delay="${index * 80}">
+                <span class="sponsor-mark" aria-hidden="true">${escapeHtml(name.slice(0, 1))}</span>
+                <div class="sponsor-card-content">
+                    <h3>${escapeHtml(name)}</h3>
+                    ${description ? `<p>${escapeHtml(description)}</p>` : ""}
+                    ${website ? `<a class="sponsor-link" href="${escapeHtml(website)}" target="_blank" rel="noopener noreferrer" aria-label="زيارة الموقع الإلكتروني لـ ${escapeHtml(name)}">زيارة الموقع الإلكتروني <span aria-hidden="true">↗</span></a>` : ""}
+                </div>
+            </li>`;
+    }).join("");
+}
+
 const PROJECT_MEDIA_ICON_SPRITE = "images/icons/media.svg";
 
 function projectMediaIcon(name) {
@@ -695,6 +729,12 @@ function escapeHtml(value) {
         '"': "&quot;",
         "'": "&#39;"
     })[character]);
+}
+
+function getSafeExternalUrl(value) {
+    if (typeof value !== "string") return "";
+    const url = value.trim();
+    return /^https?:\/\/[^\s"'<>]+$/i.test(url) ? url : "";
 }
 
 export function renderTeam() {

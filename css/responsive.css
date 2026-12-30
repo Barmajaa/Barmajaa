@@ -56,6 +56,11 @@
         scroll-margin-top: 150px;
     }
 
+    .sponsor-invitation {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
     .main-nav {
         width: 100%;
         overflow-x: auto;

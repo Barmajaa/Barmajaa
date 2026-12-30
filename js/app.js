@@ -1,7 +1,7 @@
 import {chartState, data} from './data.js';
 import {getCurrentIslamicDate, localizePageNumbers, toEasternNumber} from './utils.js';
 import {applyTheme, restoreThemeFromStorage} from './theme.js';
-import {renderStats, renderProjects, renderTeam, renderSkills, renderContacts, closeCV, closeSkill, renderHomeAnalysis, initializeSkillPreviews} from './ui.js';
+import {renderStats, renderProjects, renderSponsors, renderTeam, renderSkills, renderContacts, closeCV, closeSkill, renderHomeAnalysis, initializeSkillPreviews} from './ui.js';
 import {gotoSection, resolveInitialSection} from './navigation.js';
 import {typeHero} from './animation.js';
 import {initializeAudienceCounts} from './audience.js';
@@ -31,6 +31,7 @@ function initializeSection(name) {
             renderHomeAnalysis();
         },
         projects: renderProjects,
+        sponsors: renderSponsors,
         team: renderTeam,
         skills: renderSkills,
         contact() {

@@ -218,6 +218,12 @@ export const data = {
         }
     ],
     contributedProjects: [],
+    sponsors: [
+        {
+            // name: "",
+            // description: ""
+        }
+    ],
     contacts: [
         {
             icon: "■",
