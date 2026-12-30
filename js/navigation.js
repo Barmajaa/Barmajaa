@@ -3,6 +3,11 @@ import {animateStats} from './animation.js';
 let statisticsModulePromise = null;
 let statisticsRendered = false;
 
+export function resolveInitialSection(hash, sectionIds) {
+    const sectionId = hash.startsWith("project-") ? "projects" : hash;
+    return sectionIds.includes(sectionId) ? sectionId : "home";
+}
+
 function showStatistics(section) {
     if (!statisticsModulePromise) statisticsModulePromise = import("./statistics.js");
     statisticsModulePromise.then(({populateYearFilter, renderStatistics}) => {
@@ -25,7 +30,7 @@ function showStatistics(section) {
     });
 }
 
-export function gotoSection(name) {
+export function gotoSection(name, scrollTarget = null) {
     document.querySelectorAll(".page-section").forEach(section => section.classList.remove("active", "visible"));
     document.querySelectorAll(".nav-btn").forEach(button => {
         button.classList.remove("active");
@@ -38,7 +43,7 @@ export function gotoSection(name) {
         button.classList.add("active");
         button.setAttribute("aria-current", "location");
     }
-    window.scrollTo({top: 0, behavior: "smooth"});
+    if (!scrollTarget) window.scrollTo({top: 0, behavior: "smooth"});
     requestAnimationFrame(() => {
         if (name === "statistics") {
             showStatistics(section);
@@ -47,6 +52,7 @@ export function gotoSection(name) {
             animateSectionElements(name);
             if (name === "home") animateStats();
         }
+        if (scrollTarget) scrollTarget.scrollIntoView({behavior: "smooth", block: "start"});
     });
 }
 

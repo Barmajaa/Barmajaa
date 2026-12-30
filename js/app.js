@@ -2,7 +2,7 @@ import {chartState, data} from './data.js';
 import {getCurrentIslamicDate, localizePageNumbers, toEasternNumber} from './utils.js';
 import {applyTheme, restoreThemeFromStorage} from './theme.js';
 import {renderStats, renderProjects, renderTeam, renderSkills, renderContacts, closeCV, closeSkill, renderHomeAnalysis, initializeSkillPreviews} from './ui.js';
-import {gotoSection} from './navigation.js';
+import {gotoSection, resolveInitialSection} from './navigation.js';
 import {typeHero} from './animation.js';
 import {initializeAudienceCounts} from './audience.js';
 
@@ -44,9 +44,9 @@ function initializeSection(name) {
     renderedSections.add(name);
 }
 
-function navigateToSection(name) {
+function navigateToSection(name, scrollTargetId = null) {
     initializeSection(name);
-    gotoSection(name);
+    gotoSection(name, scrollTargetId ? document.getElementById(scrollTargetId) : null);
 }
 
 document.addEventListener("DOMContentLoaded", function () {
@@ -260,7 +260,8 @@ function updateHijriDate() {
     el.textContent = `${toEasternNumber(islamic.day)} ${months[islamic.month - 1]} ${toEasternNumber(islamic.year)}`;
 }
 
-const initialSection = window.location.hash.slice(1);
-const section = document.getElementById(initialSection)?.classList.contains("page-section") ? initialSection : "home";
-navigateToSection(section);
+const initialHash = window.location.hash.slice(1);
+const sectionIds = Array.from(document.querySelectorAll(".page-section"), section => section.id);
+const section = resolveInitialSection(initialHash, sectionIds);
+navigateToSection(section, initialHash.startsWith("project-") ? initialHash : null);
 typeHero();

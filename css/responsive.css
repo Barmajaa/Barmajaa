@@ -52,6 +52,10 @@
         align-items: stretch;
     }
 
+    .project-card {
+        scroll-margin-top: 150px;
+    }
+
     .main-nav {
         width: 100%;
         overflow-x: auto;
