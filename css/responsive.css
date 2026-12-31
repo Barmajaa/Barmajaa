@@ -61,6 +61,128 @@
         flex-direction: column;
     }
 
+    .sponsors-hero {
+        grid-template-columns: 1fr;
+        gap: 12px;
+        min-height: 0;
+        padding: 28px 22px 18px;
+    }
+
+    .sponsors-art {
+        min-height: 205px;
+        padding: 12px;
+    }
+
+    .sponsors-art-exhibit {
+        min-height: 180px;
+        gap: 10px;
+    }
+
+    .sponsors-art-exhibit-header {
+        gap: 7px;
+        padding-block-end: 7px;
+    }
+
+    .sponsors-art-exhibit-mark {
+        flex-basis: 26px;
+        grid-template-columns: repeat(2, 5px);
+        gap: 3px;
+        width: 26px;
+        height: 26px;
+    }
+
+    .sponsors-art-exhibit-mark i {
+        width: 5px;
+        height: 5px;
+    }
+
+    .sponsors-art-exhibit-title span {
+        font-size: 11px;
+    }
+
+    .sponsors-art-exhibit-title strong {
+        font-size: 13px;
+    }
+
+    .sponsors-art-exhibit-index {
+        padding: 4px 5px;
+        font-size: 11px;
+    }
+
+    .sponsors-art-exhibit-footer {
+        grid-template-columns: 1fr 18px 1fr;
+        gap: 4px;
+        padding-block-start: 7px;
+    }
+
+    .sponsors-art-exhibit-footer span {
+        font-size: 11px;
+    }
+
+    .sponsors-art-exhibit-footer i {
+        width: 18px;
+        height: 2px;
+    }
+
+    .sponsors-art-exhibit-footer strong {
+        font-size: 12px;
+    }
+
+    .sponsors-art-bridge-scene {
+        grid-template-columns: minmax(0, 1fr) 40px minmax(0, 1fr);
+        gap: 6px;
+        min-height: 104px;
+        padding: 9px 7px;
+    }
+
+    .sponsors-art-bridge-bank {
+        min-height: 70px;
+        padding: 8px 6px;
+    }
+
+    .sponsors-art-bridge-bank strong {
+        font-size: 12px;
+    }
+
+    .sponsors-art-bridge-joint {
+        width: 40px;
+        height: 40px;
+        box-shadow: 3px 3px 0 var(--accent-dim);
+    }
+
+    .sponsors-impact {
+        grid-template-columns: 1fr;
+        gap: 18px;
+        padding: 20px;
+    }
+
+    .sponsors-impact-heading h3 {
+        max-width: none;
+    }
+
+    .sponsors-impact-summary {
+        max-width: none;
+    }
+
+    .sponsors-impact-list {
+        grid-template-columns: 1fr;
+    }
+
+    .sponsors-impact-item {
+        gap: 12px;
+        padding: 0 0 14px;
+    }
+
+    .sponsors-board {
+        padding: 18px;
+    }
+
+    .sponsors-board-heading {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 7px;
+    }
+
     .main-nav {
         width: 100%;
         overflow-x: auto;
@@ -188,6 +310,15 @@
     .inner-wrap {
         padding-left: 16px;
         padding-right: 16px;
+    }
+
+    .sponsors-impact-list {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+
+    .sponsors-impact-item {
+        gap: 10px 12px;
     }
 
     .application-step,
