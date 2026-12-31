@@ -20,6 +20,10 @@ test("critical page assets are discovered without chained stylesheet imports", (
     assert.match(baseStyles, /font-display:\s*swap/);
 });
 
+test("the shared site font is scaled up for readable typography", () => {
+    assert.match(baseStyles, /@font-face\s*\{[^}]*font-family:\s*"RooyinFree"[^}]*size-adjust:\s*125%/s);
+});
+
 test("posts and statistics stay out of the initial JavaScript dependency graph", () => {
     assert.doesNotMatch(app, /import\s+\{[^}]*\}\s+from\s+["']\.\/posts\.js["']/);
     assert.doesNotMatch(app, /import\s+\{[^}]*\}\s+from\s+["']\.\/statistics\.js["']/);
