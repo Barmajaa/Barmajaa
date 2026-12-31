@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {localizePageNumbers, toEasternNumber} from "../js/utils.js";
+import {localizePageNumbers, toEasternNumber, toWesternNumber} from "../js/utils.js";
 
 function localizeText(value, westernNumeralMarker) {
     const originalNode = globalThis.Node;
@@ -37,6 +37,10 @@ test("preserves text without Western digits and already localized digits", () =>
 
 test("converts digits in formatted values", () => {
     assert.equal(toEasternNumber("v2.1 - 25%"), "v٢.١ - ٢٥%");
+});
+
+test("converts Eastern digits in technology labels to Western digits", () => {
+    assert.equal(toWesternNumber("Android ١٤ وKotlin ٢"), "Android 14 وKotlin 2");
 });
 
 test("keeps Western digits in skill and technology content", () => {

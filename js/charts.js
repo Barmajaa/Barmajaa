@@ -4,6 +4,7 @@ import {
     getCategoryUsage,
     computeSkillsRadarData,
     toEasternNumber,
+    toWesternNumber,
     getCSSVariable,
     getProjectsByYear
 } from './utils.js';
@@ -205,7 +206,7 @@ export function drawTechnologyChart() {
         ctx.font = "11px RooyinFree";
         ctx.textAlign = "right";
         ctx.textBaseline = "middle";
-        ctx.fillText(toEasternNumber(technology), width - 12, y + barHeight / 2, padding.right - 30);
+        ctx.fillText(toWesternNumber(technology), width - 12, y + barHeight / 2, padding.right - 30);
 
         ctx.fillStyle = colors.light;
         ctx.textAlign = "left";

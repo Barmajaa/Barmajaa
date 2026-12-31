@@ -9,6 +9,10 @@ export function toEasternNumber(value) {
     return String(value).replace(/\d/g, digit => "٠١٢٣٤٥٦٧٨٩"[digit]);
 }
 
+export function toWesternNumber(value) {
+    return String(value).replace(/[٠-٩]/g, digit => "0123456789"["٠١٢٣٤٥٦٧٨٩".indexOf(digit)]);
+}
+
 const localizableAttributes = ["aria-label", "aria-valuetext", "placeholder", "title", "alt"];
 const excludedNumeralSelector = "script, style, code, pre, kbd, samp";
 const westernNumeralSelector = "[data-technology], .cv-tech-tag, .skill-modal-content";
