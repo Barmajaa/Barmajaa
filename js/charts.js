@@ -14,15 +14,17 @@ import {chartState} from './data.js';
 
 export function prepareCanvas(canvas) {
     const rect = canvas.getBoundingClientRect();
-    const width = Math.max(rect.width, 280);
-    const height = Math.max(rect.height, 220);
+    const width = rect.width;
+    const height = rect.height;
     const ratio = window.devicePixelRatio || 1;
 
-    canvas.width = width * ratio;
-    canvas.height = height * ratio;
+    canvas.width = Math.round(width * ratio);
+    canvas.height = Math.round(height * ratio);
 
     const context = canvas.getContext("2d");
-    context.setTransform(ratio, 0, 0, ratio, 0, 0);
+    const scaleX = width > 0 ? canvas.width / width : ratio;
+    const scaleY = height > 0 ? canvas.height / height : ratio;
+    context.setTransform(scaleX, 0, 0, scaleY, 0, 0);
 
     return {ctx: context, width, height};
 }

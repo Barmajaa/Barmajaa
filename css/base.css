@@ -29,6 +29,7 @@
 @font-face {
     font-family: "RooyinFree";
     src: url("../fonts/RooyinFree-Regular.ttf") format("truetype");
+    size-adjust: 110%;
     font-display: swap;
 }
 
