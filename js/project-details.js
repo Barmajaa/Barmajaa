@@ -168,8 +168,8 @@ export function renderProjectDownloads(project, releaseAssets = null, isLoading 
         <div class="project-download-empty" role="status">
             <span class="project-download-empty-mark" aria-hidden="true">i</span>
             <div>
-                <strong>لا توجد روابط تنزيل مباشرة مضافة هنا.</strong>
-                ${releaseInfo.version ? `<span class="project-download-version">الإصدار المرشح <bdi dir="ltr">${escapeHtml(releaseInfo.version)}</bdi></span>` : ""}
+                <strong>تعذّر جلب روابط التنزيل المباشرة حاليًا.</strong>
+                ${releaseInfo.version ? `<span class="project-download-version">رقم الإصدار <bdi dir="ltr">${escapeHtml(releaseInfo.version)}</bdi></span>` : ""}
                 ${releaseInfo.status ? `<p>${escapeHtml(releaseInfo.status)}</p>` : ""}
             </div>
         </div>

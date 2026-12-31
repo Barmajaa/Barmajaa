@@ -271,6 +271,11 @@ test("desktop project details open a download dialog with only available release
     const details = renderProjectDetails(project);
     const downloadOptions = renderProjectDownloads(project);
 
+    assert.match(details, /class="project-detail-section project-detail-release"[^>]*aria-labelledby="projectReleaseTitle"/);
+    assert.ok(details.includes(`الإصدار ${project.releaseInfo.version}`));
+    assert.ok(details.includes(project.releaseInfo.status));
+    assert.ok(details.includes(project.releaseInfo.distribution));
+    assert.doesNotMatch(details, /مرشح إصدار قيد التجهيز|لم تُنشر بعد/);
     assert.match(details, /class="pixel-btn small-btn project-detail-download-button"[^>]*aria-haspopup="dialog"/);
     assert.match(detailsPage, /id="projectDownloadModal"[^>]*aria-hidden="true"/);
     assert.match(detailsPage, /aria-labelledby="projectDownloadModalTitle"/);
@@ -278,9 +283,10 @@ test("desktop project details open a download dialog with only available release
     assert.match(projectDetailsScript, /downloadOptions\.innerHTML = renderProjectDownloads\(project, null, true\)/);
     assert.match(projectDetailsScript, /fetchProjectReleaseAssets\(project\)\.then/);
     assert.deepEqual(getProjectDownloads(project), []);
-    assert.match(downloadOptions, /لا توجد روابط تنزيل مباشرة/);
-    assert.match(downloadOptions, /الإصدار المرشح/);
-    assert.match(downloadOptions, /مرشح إصدار قيد التجهيز، وليس إصدارًا منشورًا/);
+    assert.match(downloadOptions, /تعذّر جلب روابط التنزيل المباشرة حاليًا/);
+    assert.match(downloadOptions, /رقم الإصدار/);
+    assert.match(downloadOptions, /الإصدار الأول منشور على GitHub/);
+    assert.doesNotMatch(downloadOptions, /الإصدار المرشح|ليس إصدارًا منشورًا/);
     assert.match(downloadOptions, /class="project-download-release-link"[^>]*href="https:\/\/github\.com\/Barmajaa\/MunazzimMeemAlef\/releases/);
     assert.match(downloadOptions, /GitHub Releases/);
 
