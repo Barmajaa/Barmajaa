@@ -222,7 +222,7 @@ export function renderProjectDetails(project) {
     if (!project || typeof project !== "object") return "";
 
     const metadata = [
-        project.year && {label: "سنة المشروع", value: formatEasternNumber(project.year), className: "project-detail-meta-year"},
+        project.year && {label: "عام المشروع", value: formatEasternNumber(project.year), className: "project-detail-meta-year"},
         project.category && {label: "المنصة", value: project.category},
         {label: "الحالة", value: getProjectStatusLabel(project)},
         project.releaseInfo?.version && {label: "نسخة مرشحة", value: project.releaseInfo.version}

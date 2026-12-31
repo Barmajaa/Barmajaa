@@ -16,6 +16,7 @@ export function toWesternNumber(value) {
 const localizableAttributes = ["aria-label", "aria-valuetext", "placeholder", "title", "alt"];
 const excludedNumeralSelector = "script, style, code, pre, kbd, samp";
 const westernNumeralSelector = "[data-technology], .cv-tech-tag, .skill-modal-content";
+export const HIJRI_MONTHS = ["محرم", "صفر", "ربيع الأول", "ربيع الآخر", "جمادى الأولى", "جمادى الآخرة", "رجب", "شعبان", "رمضان", "شوال", "ذو القعدة", "ذو الحجة"];
 
 function localizeTextNode(node) {
     if (node.parentElement?.closest(`${excludedNumeralSelector}, ${westernNumeralSelector}`)) return;
@@ -216,10 +217,19 @@ export function getProjectsByYear(projects = getAllProjects()) {
     return result;
 }
 
-export function getFilteredProjects() {
-    const projects = getCompletedProjects();
-    if (chartState.selectedYear === "all") return projects;
-    return projects.filter(project => parseInt(normalizeYear(project.year), 10) === parseInt(chartState.selectedYear, 10));
+export function getProjectsByHijriMonth(projects = getAllProjects()) {
+    const result = Object.fromEntries(HIJRI_MONTHS.map((_, index) => [index + 1, 0]));
+    getCompletedProjects(projects).forEach(project => {
+        const month = parseInt(normalizeYear(project.hijriMonth), 10);
+        if (month >= 1 && month <= HIJRI_MONTHS.length) result[month]++;
+    });
+    return result;
+}
+
+export function getFilteredProjects(projects = getAllProjects()) {
+    const completedProjects = getCompletedProjects(projects);
+    if (chartState.selectedYear === "all") return completedProjects;
+    return completedProjects.filter(project => parseInt(normalizeYear(project.year), 10) === parseInt(chartState.selectedYear, 10));
 }
 
 export function getTechnologyUsage(projects) {

@@ -149,6 +149,7 @@ export const data = {
             id: "munazzim-meem-alef",
             title: "مُنَظِّم مِيم أَلِف",
             year: "1448",
+            hijriMonth: 7,
             developmentStage: "launch",
             category: "Desktop",
             desc: "مساحة عمل مكتبية محلية لتنظيم المهام والأفكار والفرص المهنية والوقت، مع بحث موحد وتقويم هجري ولوحة ملخصات.",

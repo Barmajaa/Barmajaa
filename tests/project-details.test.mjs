@@ -113,7 +113,7 @@ test("project metadata is understated, category badges have no icon, and technol
     assert.ok(details.includes(`class="project-detail-badge project-detail-badge-status-${statusStageKey}"`));
     assert.ok(details.includes(`<span class="project-status-label">${statusLabel}</span>`));
     assert.match(ui, /class="proj-category\$\{project\.category === 'Desktop' \? ' proj-category-desktop' : ''\}">\$\{escapeHtml\(project\.category\)\}/);
-    assert.match(ui, /proj-year" aria-label="سنة المشروع: \$\{escapeHtml\(project\.year\)\}" dir="ltr">\$\{toEasternNumber\(project\.year\)\}/);
+    assert.match(ui, /proj-year" aria-label="عام المشروع: \$\{escapeHtml\(project\.year\)\}" dir="ltr">\$\{toEasternNumber\(project\.year\)\}/);
     assert.match(ui, /project-card-\$\{getProjectStatusStageKey\(project\)\}/);
     assert.match(ui, /proj-status-\$\{getProjectStatusStageKey\(project\)\}/);
     assert.match(componentStyles, /\.proj-year\s*\{[^}]*border:\s*0[^}]*background:\s*transparent[^}]*color:\s*var\(--text-muted\)[^}]*font-weight:\s*400/s);
@@ -133,7 +133,7 @@ test("project metadata is understated, category badges have no icon, and technol
     assert.match(detailStyles, /\.project-detail-badge-desktop\s*\{[^}]*border-color:\s*var\(--accent\)[^}]*background:\s*var\(--accent-dim\)[^}]*color:\s*var\(--accent-light\)/s);
     assert.match(detailStyles, /\.project-detail-badge-desktop::before\s*\{[^}]*display:\s*none/s);
     assert.ok(details.includes(`<dt>الحالة</dt><dd>${statusLabel}</dd>`));
-    assert.match(details, /class="project-detail-meta-year"><dt>سنة المشروع<\/dt><dd dir="ltr">١٤٤٨<\/dd>/);
+    assert.match(details, /class="project-detail-meta-year"><dt>عام المشروع<\/dt><dd dir="ltr">١٤٤٨<\/dd>/);
     assert.match(detailStyles, /\.project-detail-meta\s*\{[^}]*display:\s*grid/s);
     assert.match(detailStyles, /\.project-detail-meta-year dd\s*\{[^}]*text-align:\s*right/s);
     assert.match(componentStyles, /\.proj-head h3\s*\{[^}]*font-size:\s*16px/s);

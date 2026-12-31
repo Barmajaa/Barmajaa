@@ -6,8 +6,11 @@ import {
     toEasternNumber,
     toWesternNumber,
     getCSSVariable,
-    getProjectsByYear
+    getProjectsByYear,
+    getProjectsByHijriMonth,
+    HIJRI_MONTHS
 } from './utils.js';
+import {chartState} from './data.js';
 
 export function prepareCanvas(canvas) {
     const rect = canvas.getBoundingClientRect();
@@ -70,12 +73,16 @@ export function drawProjectsYearChart() {
     const {ctx, width, height} = prepareCanvas(canvas);
     const colors = getChartColors();
     const projects = getFilteredProjects();
-    const grouped = getProjectsByYear(projects);
-    const years = Object.keys(grouped).sort((a, b) => a - b);
+    const showMonths = chartState.selectedYear !== "all";
+    const grouped = showMonths ? getProjectsByHijriMonth(projects) : getProjectsByYear(projects);
+    const labels = showMonths ? HIJRI_MONTHS : Object.keys(grouped).sort((a, b) => a - b);
 
-    if (!years.length) return;
+    if (!labels.length) {
+        ctx.clearRect(0, 0, width, height);
+        return;
+    }
 
-    const padding = {top: 20, right: 30, bottom: 50, left: 50};
+    const padding = {top: 20, right: 30, bottom: showMonths ? 85 : 50, left: 50};
     const maxValue = Math.max(...Object.values(grouped), 1);
 
     ctx.clearRect(0, 0, width, height);
@@ -84,11 +91,11 @@ export function drawProjectsYearChart() {
 
     const chartWidth = width - padding.left - padding.right;
     const chartHeight = height - padding.top - padding.bottom;
-    const slot = chartWidth / years.length;
-    const barWidth = Math.min(70, slot * 0.55);
+    const slot = chartWidth / labels.length;
+    const barWidth = Math.min(showMonths ? 34 : 70, slot * 0.55);
 
-    years.forEach((year, index) => {
-        const value = grouped[year];
+    labels.forEach((label, index) => {
+        const value = showMonths ? grouped[index + 1] : grouped[label];
         const barHeight = (value / maxValue) * chartHeight;
         const x = padding.left + slot * index + (slot - barWidth) / 2;
         const y = height - padding.bottom - barHeight;
@@ -105,7 +112,17 @@ export function drawProjectsYearChart() {
         ctx.fillStyle = colors.muted;
         ctx.font = "11px RooyinFree";
         ctx.textBaseline = "top";
-        ctx.fillText(toEasternNumber(year), x + barWidth / 2, height - padding.bottom + 12);
+        if (showMonths) {
+            ctx.save();
+            ctx.translate(x + barWidth / 2, height - padding.bottom + 12);
+            ctx.rotate(-Math.PI / 4);
+            ctx.textAlign = "right";
+            ctx.textBaseline = "middle";
+            ctx.fillText(label, 0, 0);
+            ctx.restore();
+        } else {
+            ctx.fillText(toEasternNumber(label), x + barWidth / 2, height - padding.bottom + 12);
+        }
     });
 }
 
@@ -116,13 +133,17 @@ export function drawProjectsTrendChart() {
     const {ctx, width, height} = prepareCanvas(canvas);
     const colors = getChartColors();
     const projects = getFilteredProjects();
-    const grouped = getProjectsByYear(projects);
-    const years = Object.keys(grouped).sort((a, b) => a - b);
+    const showMonths = chartState.selectedYear !== "all";
+    const grouped = showMonths ? getProjectsByHijriMonth(projects) : getProjectsByYear(projects);
+    const labels = showMonths ? HIJRI_MONTHS : Object.keys(grouped).sort((a, b) => a - b);
 
-    if (!years.length) return;
+    if (!labels.length) {
+        ctx.clearRect(0, 0, width, height);
+        return;
+    }
 
-    const values = years.map(year => grouped[year]);
-    const padding = {top: 25, right: 30, bottom: 50, left: 50};
+    const values = labels.map((label, index) => showMonths ? grouped[index + 1] : grouped[label]);
+    const padding = {top: 25, right: 30, bottom: showMonths ? 85 : 50, left: 50};
     const maxValue = Math.max(...values, 1);
 
     ctx.clearRect(0, 0, width, height);
@@ -132,10 +153,10 @@ export function drawProjectsTrendChart() {
     const chartWidth = width - padding.left - padding.right;
     const chartHeight = height - padding.top - padding.bottom;
 
-    const points = years.map((_, index) => {
-        const x = years.length === 1
+    const points = labels.map((_, index) => {
+        const x = labels.length === 1
             ? padding.left + chartWidth / 2
-            : padding.left + (chartWidth / (years.length - 1)) * index;
+            : padding.left + (chartWidth / (labels.length - 1)) * index;
 
         const y = height - padding.bottom - (values[index] / maxValue) * chartHeight;
 
@@ -169,7 +190,17 @@ export function drawProjectsTrendChart() {
         ctx.fillStyle = colors.muted;
         ctx.font = "11px RooyinFree";
         ctx.textBaseline = "top";
-        ctx.fillText(toEasternNumber(years[index]), point.x, height - padding.bottom + 12);
+        if (showMonths) {
+            ctx.save();
+            ctx.translate(point.x, height - padding.bottom + 12);
+            ctx.rotate(-Math.PI / 4);
+            ctx.textAlign = "right";
+            ctx.textBaseline = "middle";
+            ctx.fillText(labels[index], 0, 0);
+            ctx.restore();
+        } else {
+            ctx.fillText(toEasternNumber(labels[index]), point.x, height - padding.bottom + 12);
+        }
     });
 }
 

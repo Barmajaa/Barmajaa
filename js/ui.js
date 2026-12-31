@@ -10,7 +10,7 @@ export function renderStats() {
     const technologyCount = getAllTechnologies().length;
     const stats = [
         {label: "مشروع مكتمل", target: getCompletedProjects().length},
-        {label: "سنوات خبرة إجمالي الفريق", target: totalExperience},
+        {label: "إجمالي أعوام خبرة الفريق", target: totalExperience},
         {label: "عضو في الفريق", target: data.members.length},
         {label: "أداة وتقنية", target: technologyCount}
     ];
@@ -35,7 +35,7 @@ export function renderProjects() {
             <div class="proj-head">
                 <h3>${project.title}</h3>
                 <span class="proj-meta">
-                    <span class="proj-year" aria-label="سنة المشروع: ${escapeHtml(project.year)}" dir="ltr">${toEasternNumber(project.year)}</span>
+                    <span class="proj-year" aria-label="عام المشروع: ${escapeHtml(project.year)}" dir="ltr">${toEasternNumber(project.year)}</span>
                     ${project.category ? `<span class="proj-category${project.category === 'Desktop' ? ' proj-category-desktop' : ''}">${escapeHtml(project.category)}</span>` : ''}
                     <span class="proj-status proj-status-${getProjectStatusStageKey(project)}"${getProjectStatusTooltipId(project, "card") ? ` tabindex="0" aria-describedby="${getProjectStatusTooltipId(project, "card")}"` : ""}>${renderProjectStatusContent(project, "card")}</span>
                 </span>
@@ -956,7 +956,7 @@ export function openCV(id) {
         <div class="cv-header">
             <p><strong>الاسم:</strong> ${member.name}</p>
             <p><strong>المهنة:</strong> ${member.role}</p>
-            <p><strong>سنوات الخبرة:</strong> ${toEasternNumber(experience)}</p>
+            <p><strong>أعوام الخبرة:</strong> ${toEasternNumber(experience)}</p>
         </div>
         <div class="cv-details">
     `;
