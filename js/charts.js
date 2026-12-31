@@ -182,7 +182,7 @@ export function drawTechnologyChart() {
 
     if (!usage.length) return;
 
-    const padding = {top: 15, right: 105, bottom: 20, left: 40};
+    const padding = {top: 15, right: 120, bottom: 20, left: 40};
     const maxValue = Math.max(...usage.map(item => item[1]), 1);
 
     ctx.clearRect(0, 0, width, height);
@@ -192,7 +192,7 @@ export function drawTechnologyChart() {
     usage.forEach(([technology, value], index) => {
         const y = padding.top + index * rowHeight + rowHeight * 0.2;
         const barHeight = Math.min(25, rowHeight * 0.55);
-        const maxBarWidth = width - padding.left - padding.right;
+        const maxBarWidth = width - padding.left - padding.right - 16;
         const barWidth = (value / maxValue) * maxBarWidth;
 
         ctx.fillStyle = colors.border;
@@ -205,7 +205,7 @@ export function drawTechnologyChart() {
         ctx.font = "11px RooyinFree";
         ctx.textAlign = "right";
         ctx.textBaseline = "middle";
-        ctx.fillText(toEasternNumber(technology), width - 12, y + barHeight / 2);
+        ctx.fillText(toEasternNumber(technology), width - 12, y + barHeight / 2, padding.right - 30);
 
         ctx.fillStyle = colors.light;
         ctx.textAlign = "left";
@@ -224,9 +224,9 @@ export function drawCategoryChart() {
     if (!categories.length) return;
 
     const total = categories.reduce((sum, item) => sum + item[1], 0);
-    const centerX = width * 0.42;
+    const centerX = width * 0.32;
     const centerY = height / 2;
-    const radius = Math.min(width * 0.25, height * 0.34);
+    const radius = Math.min(width * 0.22, height * 0.32);
     const innerRadius = radius * 0.58;
     const palette = [
         colors.accent,
@@ -269,7 +269,8 @@ export function drawCategoryChart() {
     ctx.fillStyle = colors.muted;
     ctx.fillText("مشروع", centerX, centerY + 15);
 
-    const legendX = width * 0.68;
+    const legendX = width * 0.75;
+    const categoryLabelWidth = legendX - centerX - radius - 20;
     const legendStart = centerY - categories.length * 18;
 
     categories.forEach(([category, value], index) => {
@@ -282,7 +283,7 @@ export function drawCategoryChart() {
         ctx.font = "11px RooyinFree";
         ctx.textAlign = "right";
         ctx.textBaseline = "middle";
-        ctx.fillText(toEasternNumber(category), legendX - 8, y + 5);
+        ctx.fillText(toEasternNumber(category), legendX - 8, y + 5, categoryLabelWidth);
 
         ctx.fillStyle = colors.muted;
         ctx.textAlign = "left";
